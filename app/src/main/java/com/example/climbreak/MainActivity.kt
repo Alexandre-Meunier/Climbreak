@@ -49,6 +49,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.example.climbreak.data.local.BlocVoie
 import com.example.climbreak.ui.BlocVoieViewModel
+import com.example.climbreak.ui.FormulaireProjet
 import com.example.climbreak.ui.theme.ClimbreakTheme
 import org.maplibre.compose.camera.CameraPosition
 import org.maplibre.compose.camera.CameraUpdate
@@ -117,24 +118,41 @@ fun App() {
             }
             composable(Destination.PROJECTS.route) {
                 ProjectListScreen(
-                    modifier = Modifier.padding(innerPadding)
+                    modifier = Modifier.padding(innerPadding),
+                    onAjouter = {
+                        navController.navigate("projet/ajouter") { launchSingleTop = true }
+                    }
+                )
+            }
+            composable("projet/ajouter") {
+                FormulaireProjet(
+                    modifier = Modifier.padding(innerPadding),
+                    onClose = { navController.popBackStack() }
                 )
             }
         }
-
     }
 }
 
 @Composable
-fun ProjectListScreen(modifier: Modifier) {
+fun ProjectListScreen(modifier: Modifier, onAjouter: () -> Unit) {
     val container = (LocalContext.current.applicationContext as ClimbreakApplication).container
     val viewModel: BlocVoieViewModel = viewModel(
         factory = BlocVoieViewModel.factory(container.blocVoieRepository, container.salleRepository)
     )
     val blocsVoies by viewModel.blocsVoies.collectAsStateWithLifecycle()
 
-    Column(modifier = modifier) {
+    Column(modifier = modifier.padding(8.dp)) {
         Text("Liste des projets", style = MaterialTheme.typography.titleLarge)
+
+        Text("${blocsVoies.count()} projets trouvés")
+
+        Button(
+            onClick = onAjouter,
+            modifier = Modifier.padding(vertical = 8.dp)
+        ) {
+            Text("Ajouter un projet")
+        }
 
         if (blocsVoies.isEmpty()) {
             Text(
@@ -144,7 +162,7 @@ fun ProjectListScreen(modifier: Modifier) {
         } else {
             LazyColumn(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+                contentPadding = PaddingValues(vertical = 8.dp),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 items(blocsVoies, key = { it.id }) { blocVoie ->
