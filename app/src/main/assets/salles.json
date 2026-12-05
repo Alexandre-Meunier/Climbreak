@@ -1,0 +1,563 @@
+[
+  {
+    "id": "way/1144467565",
+    "name": "Climbing District Saint-Lazare",
+    "brand": "Climbing District",
+    "district": "Paris 8e",
+    "address": "26 bis rue de Saint-Pétersbourg",
+    "postcode": "75008",
+    "city": "Paris",
+    "latitude": 48.8818146,
+    "longitude": 2.3261641,
+    "website": "https://climbingdistrict.com/saint-lazare/",
+    "openingHours": "Lun-Ven 7h-23h, Sam-Dim 8h-23h",
+    "horaires": [
+      {
+        "jours": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "ouverture": "07:00",
+        "fermeture": "23:00"
+      },
+      {
+        "jours": [
+          6,
+          7
+        ],
+        "ouverture": "08:00",
+        "fermeture": "23:00"
+      }
+    ],
+    "bouldering": false,
+    "routes": true,
+    "imageName": "salle_generique"
+  },
+  {
+    "id": "node/11228753539",
+    "name": "Arkose Strasbourg Saint-Denis",
+    "brand": "Arkose",
+    "district": "Paris 10e",
+    "address": "21 rue d'Enghien",
+    "postcode": "75010",
+    "city": "Paris",
+    "latitude": 48.8718515,
+    "longitude": 2.3512875,
+    "website": "https://arkose.com/strasbourg-st-denis",
+    "openingHours": "Lun-Ven 7h-0h, Sam-Dim et jours fériés 8h-0h",
+    "horaires": [
+      {
+        "jours": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "ouverture": "07:00",
+        "fermeture": "24:00"
+      },
+      {
+        "jours": [
+          6,
+          7
+        ],
+        "ouverture": "08:00",
+        "fermeture": "24:00"
+      }
+    ],
+    "bouldering": true,
+    "routes": false,
+    "imageName": "salle_generique"
+  },
+  {
+    "id": "node/11162412436",
+    "name": "Climbing District Bastille",
+    "brand": "Climbing District",
+    "district": "Paris 12e",
+    "address": "37 avenue Ledru-Rollin",
+    "postcode": "75012",
+    "city": "Paris",
+    "latitude": 48.8477962,
+    "longitude": 2.370589,
+    "website": "https://climbingdistrict.com/salle-escalade-bastille/",
+    "openingHours": "Lun-Ven 7h-23h, Sam-Dim 8h-23h",
+    "horaires": [
+      {
+        "jours": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "ouverture": "07:00",
+        "fermeture": "23:00"
+      },
+      {
+        "jours": [
+          6,
+          7
+        ],
+        "ouverture": "08:00",
+        "fermeture": "23:00"
+      }
+    ],
+    "bouldering": true,
+    "routes": false,
+    "imageName": "salle_generique"
+  },
+  {
+    "id": "node/9044357052",
+    "name": "Le Triangle",
+    "brand": "Le Triangle",
+    "district": "Paris 12e",
+    "address": "22 rue François Truffaut",
+    "postcode": "75012",
+    "city": "Paris",
+    "latitude": 48.832988,
+    "longitude": 2.3856966,
+    "website": "https://www.letriangle.net/",
+    "openingHours": "Tous les jours 9h-23h",
+    "horaires": [
+      {
+        "jours": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "ouverture": "09:00",
+        "fermeture": "23:00"
+      }
+    ],
+    "bouldering": true,
+    "routes": false,
+    "imageName": "salle_generique"
+  },
+  {
+    "id": "node/9456207103",
+    "name": "Arkose Chevaleret",
+    "brand": "Arkose",
+    "district": "Paris 13e",
+    "address": "181 rue du Chevaleret",
+    "postcode": "75013",
+    "city": "Paris",
+    "latitude": 48.8335023,
+    "longitude": 2.3686051,
+    "website": "https://arkose.com/chevaleret",
+    "openingHours": "Lun-Ven 7h-0h, Sam-Dim et jours fériés 8h-0h",
+    "horaires": [
+      {
+        "jours": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "ouverture": "07:00",
+        "fermeture": "24:00"
+      },
+      {
+        "jours": [
+          6,
+          7
+        ],
+        "ouverture": "08:00",
+        "fermeture": "24:00"
+      }
+    ],
+    "bouldering": true,
+    "routes": false,
+    "imageName": "salle_generique"
+  },
+  {
+    "id": "way/975295212",
+    "name": "Climb Up Porte d'Italie",
+    "brand": "Climb Up",
+    "district": "Paris 13e",
+    "address": "18 avenue de la Porte d'Italie",
+    "postcode": "75013",
+    "city": "Paris",
+    "latitude": 48.8169603,
+    "longitude": 2.3594948,
+    "website": "https://paris-porteditalie.climb-up.fr/",
+    "openingHours": "Lun-Ven 8h-23h30, Sam-Dim 8h-23h",
+    "horaires": [
+      {
+        "jours": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "ouverture": "08:00",
+        "fermeture": "23:30"
+      },
+      {
+        "jours": [
+          6,
+          7
+        ],
+        "ouverture": "08:00",
+        "fermeture": "23:00"
+      }
+    ],
+    "bouldering": true,
+    "routes": true,
+    "imageName": "salle_generique"
+  },
+  {
+    "id": "way/975258168",
+    "name": "Arkose Didot",
+    "brand": "Arkose",
+    "district": "Paris 14e",
+    "address": "101 boulevard Brune",
+    "postcode": "75014",
+    "city": "Paris",
+    "latitude": 48.8261766,
+    "longitude": 2.3150353,
+    "website": "https://arkose.com/didot",
+    "openingHours": "Lun-Ven 7h-0h, Sam-Dim et jours fériés 8h-0h",
+    "horaires": [
+      {
+        "jours": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "ouverture": "07:00",
+        "fermeture": "24:00"
+      },
+      {
+        "jours": [
+          6,
+          7
+        ],
+        "ouverture": "08:00",
+        "fermeture": "24:00"
+      }
+    ],
+    "bouldering": true,
+    "routes": false,
+    "imageName": "salle_generique"
+  },
+  {
+    "id": "ban/75114_5922_00080",
+    "name": "Climb World",
+    "brand": "Climb World",
+    "district": "Paris 14e",
+    "address": "Les Ateliers Gaîté, 80 avenue du Maine",
+    "postcode": "75014",
+    "city": "Paris",
+    "latitude": 48.838565,
+    "longitude": 2.322047,
+    "website": "https://www.climb-world.fr/",
+    "openingHours": "Lun-Ven 7h-23h, Sam-Dim 9h-23h",
+    "horaires": [
+      {
+        "jours": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "ouverture": "07:00",
+        "fermeture": "23:00"
+      },
+      {
+        "jours": [
+          6,
+          7
+        ],
+        "ouverture": "09:00",
+        "fermeture": "23:00"
+      }
+    ],
+    "bouldering": true,
+    "routes": false,
+    "imageName": "salle_generique"
+  },
+  {
+    "id": "node/14020831074",
+    "name": "Vertical World",
+    "brand": "Vertical World",
+    "district": "Paris 14e",
+    "address": "8 rue du Commandant René Mouchotte",
+    "postcode": "75014",
+    "city": "Paris",
+    "latitude": 48.8396973,
+    "longitude": 2.3208055,
+    "website": "https://www.vertical-world.fr/",
+    "openingHours": "Lun, Mar, Jeu, Ven 10h-22h, Mer et Sam 9h-22h, Dim 9h-20h",
+    "horaires": [
+      {
+        "jours": [
+          1,
+          2,
+          4,
+          5
+        ],
+        "ouverture": "10:00",
+        "fermeture": "22:00"
+      },
+      {
+        "jours": [
+          3,
+          6
+        ],
+        "ouverture": "09:00",
+        "fermeture": "22:00"
+      },
+      {
+        "jours": [
+          7
+        ],
+        "ouverture": "09:00",
+        "fermeture": "20:00"
+      }
+    ],
+    "bouldering": false,
+    "routes": true,
+    "imageName": "salle_generique"
+  },
+  {
+    "id": "node/12956637374",
+    "name": "Climbing District Sèvres-Lecourbe",
+    "brand": "Climbing District",
+    "district": "Paris 15e",
+    "address": "27 rue François Bonvin",
+    "postcode": "75015",
+    "city": "Paris",
+    "latitude": 48.8445592,
+    "longitude": 2.3061122,
+    "website": "https://climbingdistrict.com/salle-escalade/paris-15-sevres-lecourbe/",
+    "openingHours": "Lun-Ven 7h-23h, Sam-Dim 8h-23h",
+    "horaires": [
+      {
+        "jours": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "ouverture": "07:00",
+        "fermeture": "23:00"
+      },
+      {
+        "jours": [
+          6,
+          7
+        ],
+        "ouverture": "08:00",
+        "fermeture": "23:00"
+      }
+    ],
+    "bouldering": false,
+    "routes": true,
+    "imageName": "salle_generique"
+  },
+  {
+    "id": "node/8301096321",
+    "name": "Climbing District Batignolles",
+    "brand": "Climbing District",
+    "district": "Paris 17e",
+    "address": "69 rue Mstislav Rostropovitch",
+    "postcode": "75017",
+    "city": "Paris",
+    "latitude": 48.8911894,
+    "longitude": 2.3105121,
+    "website": "https://climbingdistrict.com/salle-escalade/paris-17-batignolles/",
+    "openingHours": "Lun-Ven 7h-23h, Sam-Dim 8h-23h",
+    "horaires": [
+      {
+        "jours": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "ouverture": "07:00",
+        "fermeture": "23:00"
+      },
+      {
+        "jours": [
+          6,
+          7
+        ],
+        "ouverture": "08:00",
+        "fermeture": "23:00"
+      }
+    ],
+    "bouldering": true,
+    "routes": false,
+    "imageName": "salle_generique"
+  },
+  {
+    "id": "node/11279574390",
+    "name": "Arkose Montmartre",
+    "brand": "Arkose",
+    "district": "Paris 18e",
+    "address": "16 bis rue Caulaincourt",
+    "postcode": "75018",
+    "city": "Paris",
+    "latitude": 48.8868715,
+    "longitude": 2.333085,
+    "website": "https://arkose.com/montmartre",
+    "openingHours": "Lun-Ven 7h-0h, Sam-Dim et jours fériés 8h-0h",
+    "horaires": [
+      {
+        "jours": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "ouverture": "07:00",
+        "fermeture": "24:00"
+      },
+      {
+        "jours": [
+          6,
+          7
+        ],
+        "ouverture": "08:00",
+        "fermeture": "24:00"
+      }
+    ],
+    "bouldering": true,
+    "routes": false,
+    "imageName": "salle_generique"
+  },
+  {
+    "id": "node/9213692464",
+    "name": "Climbing District Buttes-Chaumont",
+    "brand": "Climbing District",
+    "district": "Paris 19e",
+    "address": "55 rue de Meaux",
+    "postcode": "75019",
+    "city": "Paris",
+    "latitude": 48.8815868,
+    "longitude": 2.3734136,
+    "website": "https://climbingdistrict.com/salle-escalade/paris-19-buttes-chaumont/",
+    "openingHours": "Lun-Ven 7h-23h, Sam-Dim 8h-23h",
+    "horaires": [
+      {
+        "jours": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "ouverture": "07:00",
+        "fermeture": "23:00"
+      },
+      {
+        "jours": [
+          6,
+          7
+        ],
+        "ouverture": "08:00",
+        "fermeture": "23:00"
+      }
+    ],
+    "bouldering": true,
+    "routes": false,
+    "imageName": "salle_generique"
+  },
+  {
+    "id": "node/13048318994",
+    "name": "Karma La Villette",
+    "brand": "Karma",
+    "district": "Paris 19e",
+    "address": "43 galerie de la Villette",
+    "postcode": "75019",
+    "city": "Paris",
+    "latitude": 48.8943049,
+    "longitude": 2.3857079,
+    "website": "https://karma-escalade.fr/la-villette",
+    "openingHours": "Lun 14h-23h, Mar-Sam 9h-23h, Dim 9h-22h",
+    "horaires": [
+      {
+        "jours": [
+          1
+        ],
+        "ouverture": "14:00",
+        "fermeture": "23:00"
+      },
+      {
+        "jours": [
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "ouverture": "09:00",
+        "fermeture": "23:00"
+      },
+      {
+        "jours": [
+          7
+        ],
+        "ouverture": "09:00",
+        "fermeture": "22:00"
+      }
+    ],
+    "bouldering": true,
+    "routes": true,
+    "imageName": "salle_generique"
+  },
+  {
+    "id": "node/5104890766",
+    "name": "Arkose Nation",
+    "brand": "Arkose",
+    "district": "Paris 20e",
+    "address": "35 rue des Grands Champs",
+    "postcode": "75020",
+    "city": "Paris",
+    "latitude": 48.8511883,
+    "longitude": 2.4023078,
+    "website": "https://arkose.com/nation",
+    "openingHours": "Lun-Ven 7h-0h, Sam-Dim et jours fériés 8h-0h",
+    "horaires": [
+      {
+        "jours": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "ouverture": "07:00",
+        "fermeture": "24:00"
+      },
+      {
+        "jours": [
+          6,
+          7
+        ],
+        "ouverture": "08:00",
+        "fermeture": "24:00"
+      }
+    ],
+    "bouldering": true,
+    "routes": false,
+    "imageName": "salle_generique"
+  }
+]
