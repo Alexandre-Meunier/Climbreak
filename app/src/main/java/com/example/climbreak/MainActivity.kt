@@ -1,18 +1,16 @@
 package com.example.climbreak
 
-import android.icu.text.Transliterator
 import android.os.Bundle
 import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
 import com.example.climbreak.ui.theme.ClimbreakTheme
 import org.maplibre.compose.camera.CameraPosition
 import org.maplibre.compose.map.MaplibreMap
@@ -38,9 +36,12 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun MyMap(modifier: Modifier) {
+    val flavor = if (isSystemInDarkTheme()) "dark" else "bright"
+    Log.d("MapLibre", "Choix du mode $flavor pour la carte")
+
     val mapState =
         rememberMapState(
-            baseStyle = BaseStyle.Uri("https://tiles.openfreemap.org/styles/liberty"),
+            baseStyle = BaseStyle.Uri("https://tiles.openfreemap.org/styles/$flavor"),
             initialCameraPosition =
                 CameraPosition(
                     center = Position(
@@ -49,5 +50,7 @@ fun MyMap(modifier: Modifier) {
                     ), zoom = 12.0
                 ),
         )
-    MaplibreMap( modifier = modifier)
+
+    Log.d("MapLibre", "Affichage de la carte")
+    MaplibreMap(state = mapState, modifier = modifier)
 }
