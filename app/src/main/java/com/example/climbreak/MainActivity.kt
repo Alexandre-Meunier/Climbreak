@@ -1,5 +1,6 @@
 package com.example.climbreak
 
+import android.annotation.SuppressLint
 import android.os.Bundle
 import android.util.Log
 import androidx.activity.ComponentActivity
@@ -13,14 +14,25 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarDefaults
+import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.navigation.ActivityNavigator
+import androidx.navigation.compose.rememberNavController
 import com.example.climbreak.ui.theme.ClimbreakTheme
 import org.maplibre.compose.camera.CameraPosition
 import org.maplibre.compose.camera.CameraUpdate
@@ -42,20 +54,46 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        Log.d("Climbreak", "Instanciation")
         setContent {
             ClimbreakTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    App(Modifier.padding(innerPadding))
-                }
+                App()
             }
         }
     }
 }
 
 
+@SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
 @Composable
-fun App(modifier: Modifier) {
+fun App() {
+    val navController = rememberNavController()
+    val startDestination = Destination.MAP
+    var selectedDestination by rememberSaveable { mutableIntStateOf(startDestination.ordinal) }
+
+    Scaffold(
+        modifier = Modifier.fillMaxSize(),
+        bottomBar = {
+            NavigationBar(windowInsets = NavigationBarDefaults.windowInsets) {
+                Destination.entries.forEachIndexed { index, destination ->
+                    NavigationBarItem(
+                        selected = selectedDestination == index,
+                        onClick = {
+                            navController.navigate(route = destination.route)
+                            selectedDestination = index
+                        },
+                        icon = {
+                            Icon(painterResource(destination.icon), contentDescription = destination.contentDescription)
+                        },
+                        label = { Text(destination.label) }
+                    )
+                }
+            }
+        }
+    ) { MapHandler() }
+}
+
+@Composable
+fun MapHandler(){
     val locationState =
         rememberLocationState(
             provider = rememberDefaultLocationProvider(),
@@ -63,9 +101,9 @@ fun App(modifier: Modifier) {
         )
 
     when (val permission = locationState.permission) {
-        is LocationPermission.Granted -> MyMap(locationState, modifier)
+        is LocationPermission.Granted -> MyMap(locationState)
         is LocationPermission.NotGranted ->
-            LocationGate(permission, onRequest = locationState::requestPermission, modifier = modifier)
+            LocationGate(permission, onRequest = locationState::requestPermission)
         // NotDetermined : la vérification de la permission est en cours
         else -> Unit
     }
@@ -75,13 +113,12 @@ fun App(modifier: Modifier) {
 fun LocationGate(
     permission: LocationPermission.NotGranted,
     onRequest: () -> Unit,
-    modifier: Modifier,
 ) {
     val context = LocalContext.current
     val refused = permission.canRequest == false
 
     Column(
-        modifier = modifier.fillMaxSize().padding(32.dp),
+        modifier = Modifier.fillMaxSize().padding(32.dp),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
@@ -113,7 +150,7 @@ fun LocationGate(
 }
 
 @Composable
-fun MyMap(locationState: LocationState, modifier: Modifier) {
+fun MyMap(locationState: LocationState) {
     val flavor = if (isSystemInDarkTheme()) "dark" else "bright"
     Log.d("MapLibre", "Choix du mode $flavor pour la carte")
 
@@ -137,5 +174,5 @@ fun MyMap(locationState: LocationState, modifier: Modifier) {
     }
 
     Log.d("MapLibre", "Affichage de la carte")
-    MaplibreMap(state = mapState, modifier = modifier)
+    MaplibreMap(state = mapState)
 }
