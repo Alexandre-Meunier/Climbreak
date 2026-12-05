@@ -15,6 +15,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarDefaults
 import androidx.compose.material3.NavigationBarItem
@@ -31,7 +33,10 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.navigation.ActivityNavigator
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.example.climbreak.ui.theme.ClimbreakTheme
 import org.maplibre.compose.camera.CameraPosition
@@ -78,7 +83,7 @@ fun App() {
                     NavigationBarItem(
                         selected = selectedDestination == index,
                         onClick = {
-                            navController.navigate(route = destination.route)
+                            navController.navigate(destination.route)
                             selectedDestination = index
                         },
                         icon = {
@@ -89,11 +94,28 @@ fun App() {
                 }
             }
         }
-    ) { MapHandler() }
+    ) { innerPadding ->
+        NavHost(navController = navController, startDestination = startDestination.route) {
+            composable(Destination.MAP.route) {
+                MapScreen()
+            }
+            composable(Destination.PROJECTS.route) {
+                ProjectListScreen(
+                    modifier = Modifier.padding(innerPadding)
+                )
+            }
+        }
+
+    }
 }
 
 @Composable
-fun MapHandler(){
+fun ProjectListScreen(modifier: Modifier) {
+    Text("Liste des projets", modifier = modifier, style = MaterialTheme.typography.titleLarge)
+}
+
+@Composable
+fun MapScreen(){
     val locationState =
         rememberLocationState(
             provider = rememberDefaultLocationProvider(),
