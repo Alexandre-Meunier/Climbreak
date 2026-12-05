@@ -8,6 +8,9 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface BlocVoieDao {
+    @Query("SELECT * FROM blocs_voies ORDER BY createdAt DESC")
+    fun observeAll(): Flow<List<BlocVoie>>
+
     @Query("SELECT * FROM blocs_voies WHERE salleId = :salleId ORDER BY createdAt DESC")
     fun observeBySalle(salleId: String): Flow<List<BlocVoie>>
 

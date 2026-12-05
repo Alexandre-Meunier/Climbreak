@@ -9,11 +9,19 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.Button
+import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -23,6 +31,7 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -38,6 +47,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.example.climbreak.data.local.BlocVoie
+import com.example.climbreak.ui.BlocVoieViewModel
 import com.example.climbreak.ui.theme.ClimbreakTheme
 import org.maplibre.compose.camera.CameraPosition
 import org.maplibre.compose.camera.CameraUpdate
@@ -68,12 +79,17 @@ class MainActivity : ComponentActivity() {
 }
 
 
-@SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
 @Composable
 fun App() {
     val navController = rememberNavController()
     val startDestination = Destination.MAP
     var selectedDestination by rememberSaveable { mutableIntStateOf(startDestination.ordinal) }
+    val container = (LocalContext.current.applicationContext as ClimbreakApplication).container
+
+    // Initialise les salles en base au premier lancement (idempotent)
+    LaunchedEffect(Unit) {
+        container.salleRepository.initialiser()
+    }
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
@@ -111,7 +127,58 @@ fun App() {
 
 @Composable
 fun ProjectListScreen(modifier: Modifier) {
-    Text("Liste des projets", modifier = modifier, style = MaterialTheme.typography.titleLarge)
+    val container = (LocalContext.current.applicationContext as ClimbreakApplication).container
+    val viewModel: BlocVoieViewModel = viewModel(
+        factory = BlocVoieViewModel.factory(container.blocVoieRepository, container.salleRepository)
+    )
+    val blocsVoies by viewModel.blocsVoies.collectAsStateWithLifecycle()
+
+    Column(modifier = modifier) {
+        Text("Liste des projets", style = MaterialTheme.typography.titleLarge)
+
+        if (blocsVoies.isEmpty()) {
+            Text(
+                text = "Aucun projet pour le moment.",
+                modifier = Modifier.padding(16.dp)
+            )
+        } else {
+            LazyColumn(
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                items(blocsVoies, key = { it.id }) { blocVoie ->
+                    BlocVoieCard(
+                        blocVoie = blocVoie,
+                        onDelete = { viewModel.supprimer(blocVoie) }
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun BlocVoieCard(blocVoie: BlocVoie, onDelete: () -> Unit) {
+    Card(modifier = Modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(blocVoie.name, style = MaterialTheme.typography.titleMedium)
+                Text(
+                    text = "${blocVoie.type.name.lowercase().replaceFirstChar { it.uppercase() }} · ${blocVoie.cotation}",
+                    style = MaterialTheme.typography.bodySmall
+                )
+            }
+            IconButton(onClick = onDelete) {
+                Icon(Icons.Default.Delete, contentDescription = "Supprimer")
+            }
+        }
+    }
 }
 
 @Composable
