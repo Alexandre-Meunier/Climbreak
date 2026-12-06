@@ -7,5 +7,6 @@ enum class Destination(
     val contentDescription: String
 ) {
     MAP("carte", "Carte", R.drawable.ic_map, "Carte"),
-    PROJECTS("projets", "Projets", R.drawable.ic_climbing_hold, "Projets"),
+    MES_SALLES("mes-salles", "Mes salles", R.drawable.ic_heart, "Mes salles"),
+    PROJECTS("projets", "Mes projets", R.drawable.ic_climbing_hold, "Mes projets"),
 }

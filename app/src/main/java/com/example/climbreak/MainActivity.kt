@@ -27,6 +27,7 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -38,13 +39,17 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.example.climbreak.data.local.BlocVoie
 import com.example.climbreak.ui.BlocVoieViewModel
 import com.example.climbreak.ui.FormulaireProjet
 import com.example.climbreak.ui.carte.CarteScreen
+import com.example.climbreak.ui.detail.DetailSalleScreen
+import com.example.climbreak.ui.messalles.MesSallesScreen
 import com.example.climbreak.ui.theme.ClimbreakTheme
 
 class MainActivity : ComponentActivity() {
@@ -65,6 +70,12 @@ fun App() {
     val navController = rememberNavController()
     val startDestination = Destination.MAP
     var selectedDestination by rememberSaveable { mutableIntStateOf(startDestination.ordinal) }
+
+    val routeActuelle = navController.currentBackStackEntryAsState().value?.destination?.route
+    LaunchedEffect(routeActuelle) {
+        val onglet = Destination.entries.indexOfFirst { it.route == routeActuelle }
+        if (onglet != -1) selectedDestination = onglet
+    }
     val container = (LocalContext.current.applicationContext as ClimbreakApplication).container
 
     Scaffold(
@@ -75,7 +86,11 @@ fun App() {
                     NavigationBarItem(
                         selected = selectedDestination == index,
                         onClick = {
-                            navController.navigate(destination.route)
+                            navController.navigate(destination.route) {
+                                popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                                launchSingleTop = true
+                                restoreState = true
+                            }
                             selectedDestination = index
                         },
                         icon = {
@@ -95,8 +110,18 @@ fun App() {
                 )
             }
             composable("salle/{salleId}") { backStackEntry ->
-                val salleId = backStackEntry.arguments?.getString("salleId")
-                Text("Salle : $salleId", modifier = Modifier.padding(innerPadding).padding(16.dp))
+                val salleId = backStackEntry.arguments?.getString("salleId").orEmpty()
+                DetailSalleScreen(
+                    salleId = salleId,
+                    onRetour = { navController.popBackStack() },
+                    modifier = Modifier.padding(innerPadding),
+                )
+            }
+            composable(Destination.MES_SALLES.route) {
+                MesSallesScreen(
+                    modifier = Modifier.padding(innerPadding),
+                    onVoirSalle = { salleId -> navController.navigate("salle/${Uri.encode(salleId)}") }
+                )
             }
             composable(Destination.PROJECTS.route) {
                 ProjectListScreen(

@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 data class SalleSelectionnee(
@@ -59,6 +60,10 @@ class CarteViewModel(
                 .collect { salles ->
                     _uiState.value =
                         if (salles.isEmpty()) CarteUiState.Vide else CarteUiState.Succes(salles)
+                    _selection.update { selection ->
+                        val aJour = salles.find { it.id == selection?.salle?.id }
+                        if (selection != null && aJour != null) selection.copy(salle = aJour) else selection
+                    }
                 }
         }
     }
@@ -80,6 +85,13 @@ class CarteViewModel(
                 etat = etatOuverture(horaires, jour, minutes),
                 jourActuel = jour,
             )
+        }
+    }
+
+    fun basculerSuivi() {
+        val salle = _selection.value?.salle ?: return
+        viewModelScope.launch {
+            salleRepository.setSuivie(salle.id, !salle.suivie)
         }
     }
 

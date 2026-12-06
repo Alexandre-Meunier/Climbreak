@@ -105,6 +105,7 @@ fun CarteScreen(
                 SallePanneau(
                     selection = it,
                     onFermer = viewModel::fermerSelection,
+                    onBasculerSuivi = viewModel::basculerSuivi,
                     onVoirSalle = onVoirSalle,
                 )
             }
