@@ -91,7 +91,7 @@ fun App() {
             composable(Destination.MAP.route) {
                 CarteScreen(
                     modifier = Modifier.padding(innerPadding),
-                    onSalleClick = { salleId -> navController.navigate("salle/${Uri.encode(salleId)}") }
+                    onVoirSalle = { salleId -> navController.navigate("salle/${Uri.encode(salleId)}") }
                 )
             }
             composable("salle/{salleId}") { backStackEntry ->

@@ -1,5 +1,6 @@
 package com.example.climbreak
 
+import com.example.climbreak.data.EtatOuverture
 import com.example.climbreak.data.local.Horaire
 import com.example.climbreak.data.local.Salle
 import com.example.climbreak.data.repository.SalleRepository
@@ -16,6 +17,7 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -23,11 +25,12 @@ import org.junit.Test
 class FakeSalleRepository(
     private val salles: List<Salle> = emptyList(),
     private val echecImport: Boolean = false,
+    private val horaires: List<Horaire> = emptyList(),
 ) : SalleRepository {
     override fun observeSalles(): Flow<List<Salle>> = flowOf(salles)
     override fun observeSallesSuivies(): Flow<List<Salle>> = flowOf(salles.filter { it.suivie })
     override fun observeSalle(id: String): Flow<Salle?> = flowOf(salles.find { it.id == id })
-    override fun observeHoraires(salleId: String): Flow<List<Horaire>> = flowOf(emptyList())
+    override fun observeHoraires(salleId: String): Flow<List<Horaire>> = flowOf(horaires.filter { it.salleId == salleId })
     override suspend fun setSuivie(id: String, suivie: Boolean) {}
     override suspend fun initialiser() {
         if (echecImport) throw IllegalStateException("JSON illisible")
@@ -70,5 +73,32 @@ class CarteViewModelTest {
         val vm = CarteViewModel(FakeSalleRepository(echecImport = true))
         advanceUntilIdle()
         assertTrue(vm.uiState.value is CarteUiState.Erreur)
+    }
+
+    @Test
+    fun clicSurUneSalle_ouvreLePanneauAvecSonEtat() = runTest(dispatcher) {
+        val horaires = listOf(Horaire("a", jour = 1, ouverture = 9 * 60, fermeture = 23 * 60))
+        // Horloge fixée : lundi 15h
+        val vm = CarteViewModel(FakeSalleRepository(listOf(salleDeTest("a")), horaires = horaires)) { 1 to 15 * 60 }
+        advanceUntilIdle()
+
+        vm.selectionnerSalle("a")
+        advanceUntilIdle()
+
+        val selection = vm.selection.value!!
+        assertEquals("a", selection.salle.id)
+        assertEquals(EtatOuverture.Ouvert(23 * 60), selection.etat)
+    }
+
+    @Test
+    fun fermerSelection_fermeLePanneau() = runTest(dispatcher) {
+        val vm = CarteViewModel(FakeSalleRepository(listOf(salleDeTest("a"))))
+        advanceUntilIdle()
+        vm.selectionnerSalle("a")
+        advanceUntilIdle()
+
+        vm.fermerSelection()
+
+        assertNull(vm.selection.value)
     }
 }
