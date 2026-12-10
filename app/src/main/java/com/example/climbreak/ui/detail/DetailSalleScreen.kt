@@ -1,6 +1,7 @@
 package com.example.climbreak.ui.detail
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -10,9 +11,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -23,6 +26,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -50,6 +54,8 @@ import com.example.climbreak.ui.components.imageDeSalle
 fun DetailSalleScreen(
     salleId: String,
     onRetour: () -> Unit,
+    onVoirProjet: (projetId: String) -> Unit,
+    onAjouterProjet: (salleId: String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val container = (LocalContext.current.applicationContext as ClimbreakApplication).container
@@ -82,14 +88,24 @@ fun DetailSalleScreen(
                     }
 
                 is DetailSalleUiState.Succes ->
-                    DetailSalleContenu(state, onBasculerSuivi = viewModel::basculerSuivi)
+                    DetailSalleContenu(
+                        state = state,
+                        onBasculerSuivi = viewModel::basculerSuivi,
+                        onVoirProjet = onVoirProjet,
+                        onAjouterProjet = onAjouterProjet,
+                    )
             }
         }
     }
 }
 
 @Composable
-private fun DetailSalleContenu(state: DetailSalleUiState.Succes, onBasculerSuivi: () -> Unit) {
+private fun DetailSalleContenu(
+    state: DetailSalleUiState.Succes,
+    onBasculerSuivi: () -> Unit,
+    onVoirProjet: (projetId: String) -> Unit,
+    onAjouterProjet: (salleId: String) -> Unit,
+) {
     val salle = state.salle
     val uriHandler = LocalUriHandler.current
 
@@ -137,7 +153,19 @@ private fun DetailSalleContenu(state: DetailSalleUiState.Succes, onBasculerSuivi
                 Spacer(Modifier.height(16.dp))
                 HorizontalDivider()
                 Spacer(Modifier.height(12.dp))
-                Text("Mes projets ici", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        "Mes projets ici",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.weight(1f),
+                    )
+                    TextButton(onClick = { onAjouterProjet(salle.id) }) {
+                        Icon(Icons.Default.Add, contentDescription = null)
+                        Spacer(Modifier.width(4.dp))
+                        Text("Ajouter")
+                    }
+                }
             }
         }
 
@@ -152,7 +180,11 @@ private fun DetailSalleContenu(state: DetailSalleUiState.Succes, onBasculerSuivi
             }
         } else {
             items(state.blocsVoies, key = { it.id }) { blocVoie ->
-                ProjetLigne(blocVoie, Modifier.padding(horizontal = 16.dp))
+                ProjetLigne(
+                    blocVoie = blocVoie,
+                    onClick = { onVoirProjet(blocVoie.id) },
+                    modifier = Modifier.padding(horizontal = 16.dp),
+                )
             }
         }
 
@@ -161,8 +193,12 @@ private fun DetailSalleContenu(state: DetailSalleUiState.Succes, onBasculerSuivi
 }
 
 @Composable
-private fun ProjetLigne(blocVoie: BlocVoie, modifier: Modifier = Modifier) {
-    Card(modifier.fillMaxWidth()) {
+private fun ProjetLigne(blocVoie: BlocVoie, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Card(
+        modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+    ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),

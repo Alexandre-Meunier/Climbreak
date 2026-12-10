@@ -5,6 +5,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -15,11 +16,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarDefaults
@@ -40,16 +40,19 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import com.example.climbreak.data.local.BlocVoie
 import com.example.climbreak.ui.BlocVoieViewModel
 import com.example.climbreak.ui.FormulaireProjet
 import com.example.climbreak.ui.carte.CarteScreen
 import com.example.climbreak.ui.detail.DetailSalleScreen
 import com.example.climbreak.ui.messalles.MesSallesScreen
+import com.example.climbreak.ui.projet.DetailProjetScreen
 import com.example.climbreak.ui.theme.ClimbreakTheme
 
 class MainActivity : ComponentActivity() {
@@ -114,6 +117,8 @@ fun App() {
                 DetailSalleScreen(
                     salleId = salleId,
                     onRetour = { navController.popBackStack() },
+                    onVoirProjet = { projetId -> navController.navigate("projets/detail/$projetId") },
+                    onAjouterProjet = { id -> navController.navigate("projets/nouveau?salleId=${Uri.encode(id)}") },
                     modifier = Modifier.padding(innerPadding),
                 )
             }
@@ -127,14 +132,39 @@ fun App() {
                 ProjectListScreen(
                     modifier = Modifier.padding(innerPadding),
                     onAjouter = {
-                        navController.navigate("projet/ajouter") { launchSingleTop = true }
-                    }
+                        navController.navigate("projets/nouveau") { launchSingleTop = true }
+                    },
+                    onVoirProjet = { projetId -> navController.navigate("projets/detail/$projetId") }
                 )
             }
-            composable("projet/ajouter") {
+            composable(
+                route = "projets/nouveau?salleId={salleId}",
+                arguments = listOf(navArgument("salleId") {
+                    type = NavType.StringType
+                    nullable = true
+                    defaultValue = null
+                })
+            ) { backStackEntry ->
                 FormulaireProjet(
                     modifier = Modifier.padding(innerPadding),
+                    salleIdInitial = backStackEntry.arguments?.getString("salleId"),
                     onClose = { navController.popBackStack() }
+                )
+            }
+            composable("projets/modifier/{projetId}") { backStackEntry ->
+                FormulaireProjet(
+                    modifier = Modifier.padding(innerPadding),
+                    projetId = backStackEntry.arguments?.getString("projetId"),
+                    onClose = { navController.popBackStack() }
+                )
+            }
+            composable("projets/detail/{projetId}") { backStackEntry ->
+                DetailProjetScreen(
+                    projetId = backStackEntry.arguments?.getString("projetId").orEmpty(),
+                    onRetour = { navController.popBackStack() },
+                    onVoirSalle = { salleId -> navController.navigate("salle/${Uri.encode(salleId)}") },
+                    onModifier = { projetId -> navController.navigate("projets/modifier/$projetId") },
+                    modifier = Modifier.padding(innerPadding),
                 )
             }
         }
@@ -142,7 +172,7 @@ fun App() {
 }
 
 @Composable
-fun ProjectListScreen(modifier: Modifier, onAjouter: () -> Unit) {
+fun ProjectListScreen(modifier: Modifier, onAjouter: () -> Unit, onVoirProjet: (projetId: String) -> Unit) {
     val container = (LocalContext.current.applicationContext as ClimbreakApplication).container
     val viewModel: BlocVoieViewModel = viewModel(
         factory = BlocVoieViewModel.factory(container.blocVoieRepository, container.salleRepository)
@@ -175,7 +205,7 @@ fun ProjectListScreen(modifier: Modifier, onAjouter: () -> Unit) {
                 items(blocsVoies, key = { it.id }) { blocVoie ->
                     BlocVoieCard(
                         blocVoie = blocVoie,
-                        onDelete = { viewModel.supprimer(blocVoie) }
+                        onClick = { onVoirProjet(blocVoie.id) }
                     )
                 }
             }
@@ -184,8 +214,8 @@ fun ProjectListScreen(modifier: Modifier, onAjouter: () -> Unit) {
 }
 
 @Composable
-fun BlocVoieCard(blocVoie: BlocVoie, onDelete: () -> Unit) {
-    Card(modifier = Modifier.fillMaxWidth()) {
+fun BlocVoieCard(blocVoie: BlocVoie, onClick: () -> Unit) {
+    Card(modifier = Modifier.fillMaxWidth().clickable(onClick = onClick)) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -199,9 +229,7 @@ fun BlocVoieCard(blocVoie: BlocVoie, onDelete: () -> Unit) {
                     style = MaterialTheme.typography.bodySmall
                 )
             }
-            IconButton(onClick = onDelete) {
-                Icon(Icons.Default.Delete, contentDescription = "Supprimer")
-            }
+            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = "Voir le projet")
         }
     }
 }

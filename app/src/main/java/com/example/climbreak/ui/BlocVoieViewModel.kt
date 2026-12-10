@@ -19,7 +19,6 @@ class BlocVoieViewModel(
     private val salleRepository: SalleRepository
 ) : ViewModel() {
 
-    /** Tous les blocs/voies, mis à jour automatiquement quand la base change. */
     val blocsVoies: StateFlow<List<BlocVoie>> = blocVoieRepository.observeAllBlocsVoies()
         .stateIn(
             scope = viewModelScope,
@@ -27,13 +26,14 @@ class BlocVoieViewModel(
             initialValue = emptyList()
         )
 
-    /** Toutes les salles, pour le choix de salle dans le formulaire. */
     val salles: StateFlow<List<Salle>> = salleRepository.observeSalles()
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5_000),
             initialValue = emptyList()
         )
+
+    suspend fun projet(id: String): BlocVoie? = blocVoieRepository.getBlocVoie(id)
 
     fun enregistrer(blocVoie: BlocVoie) {
         viewModelScope.launch { blocVoieRepository.enregistrer(blocVoie) }

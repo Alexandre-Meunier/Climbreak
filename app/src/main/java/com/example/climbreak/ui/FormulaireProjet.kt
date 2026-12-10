@@ -22,6 +22,7 @@ import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -37,15 +38,12 @@ import com.example.climbreak.data.local.BlocVoie
 import com.example.climbreak.data.local.Salle
 import com.example.climbreak.data.local.TypeBlocVoie
 
-/**
- * Formulaire de création d'un projet (bloc ou voie).
- *
- * @param onClose appelé après l'enregistrement (ou l'annulation) pour fermer le formulaire.
- */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun FormulaireProjet(
     modifier: Modifier = Modifier,
+    projetId: String? = null,
+    salleIdInitial: String? = null,
     onClose: () -> Unit
 ) {
     val container = (LocalContext.current.applicationContext as ClimbreakApplication).container
@@ -55,14 +53,33 @@ fun FormulaireProjet(
     val salles by viewModel.salles.collectAsState()
 
     var type by rememberSaveable { mutableStateOf(TypeBlocVoie.BLOC) }
-    var salleId by rememberSaveable { mutableStateOf<String?>(null) }
+    var salleId by rememberSaveable { mutableStateOf(salleIdInitial) }
     var nom by rememberSaveable { mutableStateOf("") }
     var cotation by rememberSaveable { mutableStateOf("") }
     var menuSallesOuvert by remember { mutableStateOf(false) }
     var menuCotationsOuvert by remember { mutableStateOf(false) }
+    var existant by remember { mutableStateOf<BlocVoie?>(null) }
+    var champsRemplis by rememberSaveable { mutableStateOf(false) }
 
-    // Le bouton "Créer" n'est actif que si tout est rempli
-    val valide = nom.isNotBlank() && cotation.isNotBlank() && salleId != null
+    val modeModification = projetId != null
+    val salleModifiable = !modeModification && salleIdInitial == null
+
+    LaunchedEffect(projetId) {
+        if (projetId != null) {
+            val projet = viewModel.projet(projetId) ?: return@LaunchedEffect
+            existant = projet
+            if (!champsRemplis) {
+                type = projet.type
+                salleId = projet.salleId
+                nom = projet.name
+                cotation = projet.cotation
+                champsRemplis = true
+            }
+        }
+    }
+
+    val valide = nom.isNotBlank() && cotation.isNotBlank() && salleId != null &&
+        (!modeModification || existant != null)
 
     Column(
         modifier = modifier
@@ -71,9 +88,11 @@ fun FormulaireProjet(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Text("Nouveau projet", style = MaterialTheme.typography.titleLarge)
+        Text(
+            if (modeModification) "Modifier le projet" else "Nouveau projet",
+            style = MaterialTheme.typography.titleLarge
+        )
 
-        // Nom
         OutlinedTextField(
             value = nom,
             onValueChange = { nom = it },
@@ -82,15 +101,15 @@ fun FormulaireProjet(
             modifier = Modifier.fillMaxWidth()
         )
 
-        // Choix de la salle parmi toutes les salles
         ExposedDropdownMenuBox(
             expanded = menuSallesOuvert,
-            onExpandedChange = { menuSallesOuvert = it }
+            onExpandedChange = { if (salleModifiable) menuSallesOuvert = it }
         ) {
             OutlinedTextField(
                 value = salles.firstOrNull { it.id == salleId }?.name ?: "",
                 onValueChange = {},
                 readOnly = true,
+                enabled = salleModifiable,
                 label = { Text("Salle") },
                 placeholder = { Text("Choisir une salle") },
                 trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(menuSallesOuvert) },
@@ -122,15 +141,15 @@ fun FormulaireProjet(
             )
         }
 
-        // Type : bloc ou voie
         SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
             TypeBlocVoie.entries.forEachIndexed { index, t ->
                 SegmentedButton(
                     selected = type == t,
+                    enabled = !modeModification,
                     onClick = {
                         if (type != t) {
                             type = t
-                            cotation = "" // une couleur n'est pas une cotation de voie
+                            cotation = ""
                         }
                     },
                     shape = SegmentedButtonDefaults.itemShape(index, TypeBlocVoie.entries.size)
@@ -140,7 +159,6 @@ fun FormulaireProjet(
             }
         }
 
-        // Cotation : couleurs pour les blocs, chiffre + lettre pour les voies
         ExposedDropdownMenuBox(
             expanded = menuCotationsOuvert,
             onExpandedChange = { menuCotationsOuvert = it }
@@ -182,18 +200,23 @@ fun FormulaireProjet(
             Button(
                 enabled = valide,
                 onClick = {
-                    viewModel.enregistrer(
-                        BlocVoie(
-                            salleId = salleId!!,
-                            type = type,
-                            name = nom.trim(),
-                            cotation = cotation.trim()
+                    val projet = existant
+                    if (projet != null) {
+                        viewModel.enregistrer(projet.copy(name = nom.trim(), cotation = cotation.trim()))
+                    } else {
+                        viewModel.enregistrer(
+                            BlocVoie(
+                                salleId = salleId!!,
+                                type = type,
+                                name = nom.trim(),
+                                cotation = cotation.trim()
+                            )
                         )
-                    )
+                    }
                     onClose()
                 }
             ) {
-                Text("Créer")
+                Text(if (modeModification) "Enregistrer" else "Créer")
             }
         }
     }

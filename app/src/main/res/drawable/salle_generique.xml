@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Illustration générique d'une salle d'escalade : un mur avec des prises -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="360dp"
+    android:height="180dp"
+    android:viewportWidth="360"
+    android:viewportHeight="180">
+    <path android:fillColor="#FFDCEFE5" android:pathData="M0,0h360v180h-360z" />
+    <path android:fillColor="#FFB7DCC8" android:pathData="M40,180L130,30L190,110L240,60L330,180Z" />
+    <path android:fillColor="#FF1A6B4A" android:pathData="M120,70m-9,0a9,9 0,1 1,18 0a9,9 0,1 1,-18 0" />
+    <path android:fillColor="#FFE8A33D" android:pathData="M150,105m-8,0a8,8 0,1 1,16 0a8,8 0,1 1,-16 0" />
+    <path android:fillColor="#FFC62828" android:pathData="M105,130m-10,0a10,10 0,1 1,20 0a10,10 0,1 1,-20 0" />
+    <path android:fillColor="#FF3F51B5" android:pathData="M230,95m-8,0a8,8 0,1 1,16 0a8,8 0,1 1,-16 0" />
+    <path android:fillColor="#FF1A6B4A" android:pathData="M265,140m-10,0a10,10 0,1 1,20 0a10,10 0,1 1,-20 0" />
+    <path android:fillColor="#FFE8A33D" android:pathData="M200,150m-9,0a9,9 0,1 1,18 0a9,9 0,1 1,-18 0" />
+</vector>

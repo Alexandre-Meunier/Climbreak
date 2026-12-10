@@ -45,6 +45,8 @@ class FakeBlocVoieRepository(blocsVoies: List<BlocVoie> = emptyList()) : BlocVoi
     override fun observeAllBlocsVoies(): Flow<List<BlocVoie>> = blocsVoies
     override fun observeBlocsVoies(salleId: String): Flow<List<BlocVoie>> =
         blocsVoies.map { liste -> liste.filter { it.salleId == salleId } }
+    override fun observeBlocVoie(id: String): Flow<BlocVoie?> =
+        blocsVoies.map { liste -> liste.find { it.id == id } }
     override suspend fun getBlocVoie(id: String): BlocVoie? = blocsVoies.value.find { it.id == id }
     override suspend fun enregistrer(blocVoie: BlocVoie) {
         blocsVoies.update { liste -> liste.filter { it.id != blocVoie.id } + blocVoie }

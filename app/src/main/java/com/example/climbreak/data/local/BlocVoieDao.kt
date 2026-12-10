@@ -15,6 +15,9 @@ interface BlocVoieDao {
     fun observeBySalle(salleId: String): Flow<List<BlocVoie>>
 
     @Query("SELECT * FROM blocs_voies WHERE id = :id")
+    fun observeById(id: String): Flow<BlocVoie?>
+
+    @Query("SELECT * FROM blocs_voies WHERE id = :id")
     suspend fun getById(id: String): BlocVoie?
 
     @Upsert

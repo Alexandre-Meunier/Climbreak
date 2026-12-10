@@ -14,7 +14,7 @@ class AppContainer(context: Context) {
         context.applicationContext,
         AppDatabase::class.java,
         "climbreak.db"
-    ).build()
+    ).addMigrations(AppDatabase.MIGRATION_2_3).build()
 
     val salleRepository: SalleRepository = RoomSalleRepository(
         dao = database.salleDao(),

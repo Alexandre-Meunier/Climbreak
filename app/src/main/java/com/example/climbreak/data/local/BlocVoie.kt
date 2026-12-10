@@ -24,5 +24,6 @@ data class BlocVoie(
     val type: TypeBlocVoie,
     val name: String,
     val cotation: String,
-    val createdAt: Long = System.currentTimeMillis()
+    val createdAt: Long = System.currentTimeMillis(),
+    val notes: String = ""
 )
