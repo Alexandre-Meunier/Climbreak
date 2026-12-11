@@ -1,6 +1,5 @@
 package com.example.climbreak.ui.projet
 
-import android.R
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
@@ -13,12 +12,15 @@ import com.example.climbreak.data.repository.SalleRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 class FormulaireProjetViewModel(
+    private val projetId: String?,
+    private val salleIdInitial: String?,
     private val blocVoieRepository: BlocVoieRepository,
-    salleRepository: SalleRepository,
+    private val salleRepository: SalleRepository,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow<FormulaireProjetUiState>(FormulaireProjetUiState.Chargement)
@@ -94,35 +96,48 @@ class FormulaireProjetViewModel(
 
         // Si aucune erreur, on enregistre le projet à partir du state vérifié
         viewModelScope.launch {
-            blocVoieRepository.enregistrer(
+            // En modification, on repart du projet existant pour conserver
+            // son id, sa date de création et ses notes ; en création, un projet neuf
+            val existant = projetId?.let { blocVoieRepository.getBlocVoie(it) }
+            val projet = if (existant != null) {
+                existant.copy(salleId = etat.salleId!!, name = nom, cotation = etat.cotation)
+            } else {
                 BlocVoie(salleId = etat.salleId!!, type = etat.type, name = nom, cotation = etat.cotation)
-            )
+            }
+            blocVoieRepository.enregistrer(projet)
         }
     }
 
-    // charger(projetId, salleIdInitial) : pré-remplit si modification
-    fun charger(projetId: Int, salleInitial: SalleRepository){
-
+    fun charger() {
+        viewModelScope.launch {
+            try {
+                val salles = salleRepository.observeSalles().first()
+                val projet = projetId?.let { blocVoieRepository.getBlocVoie(it) }
+                _uiState.value = FormulaireProjetUiState.Succes(
+                    salles = salles,
+                    type = projet?.type ?: TypeBlocVoie.BLOC,
+                    salleId = projet?.salleId ?: salleIdInitial,
+                    nom = projet?.name ?: "",
+                    cotation = projet?.cotation ?: "",
+                    modeModification = projetId != null,
+                )
+            } catch (e: Exception) {
+                _uiState.value = FormulaireProjetUiState.Erreur("Impossible de charger le formulaire.")
+            }
+        }
     }
 
-    init {
-        // TEMPORAIRE : sera remplacé par charger(projetId, salleIdInitial)
-        _uiState.value = FormulaireProjetUiState.Succes(
-            salles = emptyList(),
-            type = TypeBlocVoie.BLOC,
-            salleId = null,
-            nom = "",
-            cotation = "",
-            modeModification = false,
-        )
-    }
+    init { charger() }
+
 
     companion object {
         fun factory(
+            projetId: String?,
+            salleIdInitial: String?,
             blocVoieRepository: BlocVoieRepository,
             salleRepository: SalleRepository,
         ): ViewModelProvider.Factory = viewModelFactory {
-            initializer { FormulaireProjetViewModel(blocVoieRepository, salleRepository) }
+            initializer { FormulaireProjetViewModel(projetId, salleIdInitial, blocVoieRepository, salleRepository) }
         }
     }
 }

@@ -1,4 +1,4 @@
-package com.example.climbreak.ui
+package com.example.climbreak.ui.projet
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -22,7 +22,6 @@ import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -34,9 +33,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.climbreak.ClimbreakApplication
-import com.example.climbreak.data.local.BlocVoie
-import com.example.climbreak.data.local.Salle
 import com.example.climbreak.data.local.TypeBlocVoie
+import com.example.climbreak.ui.COTATIONS_BLOC
+import com.example.climbreak.ui.COTATIONS_VOIE
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -47,39 +46,26 @@ fun FormulaireProjet(
     onClose: () -> Unit
 ) {
     val container = (LocalContext.current.applicationContext as ClimbreakApplication).container
-    val viewModel: BlocVoieViewModel = viewModel(
-        factory = BlocVoieViewModel.factory(container.blocVoieRepository, container.salleRepository)
+    val viewModel: FormulaireProjetViewModel = viewModel(
+        key = projetId,
+        factory = FormulaireProjetViewModel.factory(projetId, salleIdInitial, container.blocVoieRepository, container.salleRepository)
     )
-    val salles by viewModel.salles.collectAsState()
 
-    var type by rememberSaveable { mutableStateOf(TypeBlocVoie.BLOC) }
-    var salleId by rememberSaveable { mutableStateOf(salleIdInitial) }
-    var nom by rememberSaveable { mutableStateOf("") }
-    var cotation by rememberSaveable { mutableStateOf("") }
+    val etat by viewModel.uiState.collectAsState()
+
+    val succes = etat as? FormulaireProjetUiState.Succes ?: return
+
+    val salles = succes.salles
+
     var menuSallesOuvert by remember { mutableStateOf(false) }
     var menuCotationsOuvert by remember { mutableStateOf(false) }
-    var existant by remember { mutableStateOf<BlocVoie?>(null) }
-    var champsRemplis by rememberSaveable { mutableStateOf(false) }
 
     val modeModification = projetId != null
     val salleModifiable = !modeModification && salleIdInitial == null
 
-    LaunchedEffect(projetId) {
-        if (projetId != null) {
-            val projet = viewModel.projet(projetId) ?: return@LaunchedEffect
-            existant = projet
-            if (!champsRemplis) {
-                type = projet.type
-                salleId = projet.salleId
-                nom = projet.name
-                cotation = projet.cotation
-                champsRemplis = true
-            }
-        }
-    }
-
-    val valide = nom.isNotBlank() && cotation.isNotBlank() && salleId != null &&
-        (!modeModification || existant != null)
+    val valide = succes.nom.isNotBlank() &&
+            succes.cotation.isNotBlank() &&
+            succes.salleId != null
 
     Column(
         modifier = modifier
@@ -94,8 +80,9 @@ fun FormulaireProjet(
         )
 
         OutlinedTextField(
-            value = nom,
-            onValueChange = { nom = it },
+            value = succes.nom,
+            onValueChange = viewModel::setNom,
+            supportingText = { succes.erreurs.nom?.let { Text(it) } },
             label = { Text("Nom") },
             singleLine = true,
             modifier = Modifier.fillMaxWidth()
@@ -106,7 +93,7 @@ fun FormulaireProjet(
             onExpandedChange = { if (salleModifiable) menuSallesOuvert = it }
         ) {
             OutlinedTextField(
-                value = salles.firstOrNull { it.id == salleId }?.name ?: "",
+                value = salles.firstOrNull { it.id == succes.salleId }?.name ?: "",
                 onValueChange = {},
                 readOnly = true,
                 enabled = salleModifiable,
@@ -125,8 +112,8 @@ fun FormulaireProjet(
                     DropdownMenuItem(
                         text = { Text("${salle.name} - ${salle.city}") },
                         onClick = {
-                            salleId = salle.id
                             menuSallesOuvert = false
+                            viewModel.setSalle(salle.id)
                         }
                     )
                 }
@@ -144,12 +131,11 @@ fun FormulaireProjet(
         SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
             TypeBlocVoie.entries.forEachIndexed { index, t ->
                 SegmentedButton(
-                    selected = type == t,
+                    selected = succes.type == t,
                     enabled = !modeModification,
                     onClick = {
-                        if (type != t) {
-                            type = t
-                            cotation = ""
+                        if (succes.type != t) {
+                            viewModel.setType(t)
                         }
                     },
                     shape = SegmentedButtonDefaults.itemShape(index, TypeBlocVoie.entries.size)
@@ -164,12 +150,12 @@ fun FormulaireProjet(
             onExpandedChange = { menuCotationsOuvert = it }
         ) {
             OutlinedTextField(
-                value = cotation,
+                value = succes.cotation,
                 onValueChange = {},
                 readOnly = true,
-                label = { Text(if (type == TypeBlocVoie.BLOC) "Couleur" else "Cotation") },
+                label = { Text(if (succes.type == TypeBlocVoie.BLOC) "Couleur" else "Cotation") },
                 placeholder = {
-                    Text(if (type == TypeBlocVoie.BLOC) "Choisir une couleur" else "Choisir une cotation")
+                    Text(if (succes.type == TypeBlocVoie.BLOC) "Choisir une couleur" else "Choisir une cotation")
                 },
                 trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(menuCotationsOuvert) },
                 modifier = Modifier
@@ -180,12 +166,12 @@ fun FormulaireProjet(
                 expanded = menuCotationsOuvert,
                 onDismissRequest = { menuCotationsOuvert = false }
             ) {
-                val choix = if (type == TypeBlocVoie.BLOC) COTATIONS_BLOC else COTATIONS_VOIE
+                val choix = if (succes.type == TypeBlocVoie.BLOC) COTATIONS_BLOC else COTATIONS_VOIE
                 choix.forEach { c ->
                     DropdownMenuItem(
                         text = { Text(c) },
                         onClick = {
-                            cotation = c
+                            viewModel.setCotation(c)
                             menuCotationsOuvert = false
                         }
                     )
@@ -200,19 +186,7 @@ fun FormulaireProjet(
             Button(
                 enabled = valide,
                 onClick = {
-                    val projet = existant
-                    if (projet != null) {
-                        viewModel.enregistrer(projet.copy(name = nom.trim(), cotation = cotation.trim()))
-                    } else {
-                        viewModel.enregistrer(
-                            BlocVoie(
-                                salleId = salleId!!,
-                                type = type,
-                                name = nom.trim(),
-                                cotation = cotation.trim()
-                            )
-                        )
-                    }
+                    viewModel.enregistrer()
                     onClose()
                 }
             ) {
