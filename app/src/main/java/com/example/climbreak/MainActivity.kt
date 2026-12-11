@@ -47,8 +47,9 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.example.climbreak.data.local.BlocVoie
-import com.example.climbreak.ui.BlocVoieViewModel
 import com.example.climbreak.ui.projet.FormulaireProjet
+import com.example.climbreak.ui.projet.ListeProjetsUiState
+import com.example.climbreak.ui.projet.ListeProjetsViewModel
 import com.example.climbreak.ui.carte.CarteScreen
 import com.example.climbreak.ui.detail.DetailSalleScreen
 import com.example.climbreak.ui.messalles.MesSallesScreen
@@ -174,15 +175,13 @@ fun App() {
 @Composable
 fun ProjectListScreen(modifier: Modifier, onAjouter: () -> Unit, onVoirProjet: (projetId: String) -> Unit) {
     val container = (LocalContext.current.applicationContext as ClimbreakApplication).container
-    val viewModel: BlocVoieViewModel = viewModel(
-        factory = BlocVoieViewModel.factory(container.blocVoieRepository, container.salleRepository)
+    val viewModel: ListeProjetsViewModel = viewModel(
+        factory = ListeProjetsViewModel.factory(container.blocVoieRepository)
     )
-    val blocsVoies by viewModel.blocsVoies.collectAsStateWithLifecycle()
+    val etat by viewModel.uiState.collectAsStateWithLifecycle()
 
     Column(modifier = modifier.padding(8.dp)) {
         Text("Liste des projets", style = MaterialTheme.typography.titleLarge)
-
-        Text("${blocsVoies.count()} projets trouvés")
 
         Button(
             onClick = onAjouter,
@@ -191,22 +190,33 @@ fun ProjectListScreen(modifier: Modifier, onAjouter: () -> Unit, onVoirProjet: (
             Text("Ajouter un projet")
         }
 
-        if (blocsVoies.isEmpty()) {
-            Text(
+        when (val etatCourant = etat) {
+            is ListeProjetsUiState.Chargement -> Text(
+                text = "Chargement des projets...",
+                modifier = Modifier.padding(16.dp)
+            )
+            is ListeProjetsUiState.Erreur -> Column(modifier = Modifier.padding(16.dp)) {
+                Text(etatCourant.message, color = MaterialTheme.colorScheme.error)
+                Button(onClick = viewModel::charger) { Text("Réessayer") }
+            }
+            is ListeProjetsUiState.Vide -> Text(
                 text = "Aucun projet pour le moment.",
                 modifier = Modifier.padding(16.dp)
             )
-        } else {
-            LazyColumn(
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-                contentPadding = PaddingValues(vertical = 8.dp),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                items(blocsVoies, key = { it.id }) { blocVoie ->
-                    BlocVoieCard(
-                        blocVoie = blocVoie,
-                        onClick = { onVoirProjet(blocVoie.id) }
-                    )
+            is ListeProjetsUiState.Succes -> {
+                Text("${etatCourant.projets.count()} projets trouvés")
+
+                LazyColumn(
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    contentPadding = PaddingValues(vertical = 8.dp),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    items(etatCourant.projets, key = { it.id }) { blocVoie ->
+                        BlocVoieCard(
+                            blocVoie = blocVoie,
+                            onClick = { onVoirProjet(blocVoie.id) }
+                        )
+                    }
                 }
             }
         }

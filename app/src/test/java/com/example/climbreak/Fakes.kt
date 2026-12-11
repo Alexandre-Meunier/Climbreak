@@ -39,14 +39,20 @@ class FakeSalleRepository(
     }
 }
 
-class FakeBlocVoieRepository(blocsVoies: List<BlocVoie> = emptyList()) : BlocVoieRepository {
+class FakeBlocVoieRepository(
+    blocsVoies: List<BlocVoie> = emptyList(),
+    private val echecLecture: Boolean = false,
+) : BlocVoieRepository {
     private val blocsVoies = MutableStateFlow(blocsVoies)
 
-    override fun observeAllBlocsVoies(): Flow<List<BlocVoie>> = blocsVoies
+    private fun <T> lire(source: Flow<T>): Flow<T> =
+        if (echecLecture) flow { throw IllegalStateException("base illisible") } else source
+
+    override fun observeAllBlocsVoies(): Flow<List<BlocVoie>> = lire(blocsVoies)
     override fun observeBlocsVoies(salleId: String): Flow<List<BlocVoie>> =
-        blocsVoies.map { liste -> liste.filter { it.salleId == salleId } }
+        lire(blocsVoies.map { liste -> liste.filter { it.salleId == salleId } })
     override fun observeBlocVoie(id: String): Flow<BlocVoie?> =
-        blocsVoies.map { liste -> liste.find { it.id == id } }
+        lire(blocsVoies.map { liste -> liste.find { it.id == id } })
     override suspend fun getBlocVoie(id: String): BlocVoie? = blocsVoies.value.find { it.id == id }
     override suspend fun enregistrer(blocVoie: BlocVoie) {
         blocsVoies.update { liste -> liste.filter { it.id != blocVoie.id } + blocVoie }
