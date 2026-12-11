@@ -153,9 +153,9 @@ fun FormulaireProjet(
                 value = succes.cotation,
                 onValueChange = {},
                 readOnly = true,
-                label = { Text(if (succes.type == TypeBlocVoie.BLOC) "Couleur" else "Cotation") },
+                label = { Text("Cotation") },
                 placeholder = {
-                    Text(if (succes.type == TypeBlocVoie.BLOC) "Choisir une couleur" else "Choisir une cotation")
+                    Text("Choisir une cotation")
                 },
                 trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(menuCotationsOuvert) },
                 modifier = Modifier

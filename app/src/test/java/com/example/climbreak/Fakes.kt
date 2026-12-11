@@ -65,4 +65,4 @@ fun salleDeTest(id: String, suivie: Boolean = false) = Salle(
 )
 
 fun blocDeTest(salleId: String, name: String = "Le jaune") =
-    BlocVoie(salleId = salleId, type = TypeBlocVoie.BLOC, name = name, cotation = "6B")
+    BlocVoie(salleId = salleId, type = TypeBlocVoie.BLOC, name = name, cotation = "Jaune")

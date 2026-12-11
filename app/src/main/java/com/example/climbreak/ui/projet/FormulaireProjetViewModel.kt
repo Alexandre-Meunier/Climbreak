@@ -9,6 +9,8 @@ import com.example.climbreak.data.local.BlocVoie
 import com.example.climbreak.data.local.TypeBlocVoie
 import com.example.climbreak.data.repository.BlocVoieRepository
 import com.example.climbreak.data.repository.SalleRepository
+import com.example.climbreak.ui.COTATIONS_BLOC
+import com.example.climbreak.ui.COTATIONS_VOIE
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -77,19 +79,27 @@ class FormulaireProjetViewModel(
 
         val nom = etat.nom.trim()
 
-        // Déclaration des potentiels erreurs avec le nom et la cotation
+        // Déclaration des potentiels erreurs avec le nom, la cotation et la salle
+        val cotationsPossibles =
+            if (etat.type == TypeBlocVoie.BLOC) COTATIONS_BLOC else COTATIONS_VOIE
+
         val erreurs = Erreurs(
             nom = when {
                 nom.isEmpty() -> "Le nom est obligatoire."
-                nom.length > 42 -> "40 caractères maximum."
+                nom.length > 40 -> "40 caractères maximum."
                 else -> null
             },
-            cotation = if (etat.cotation.isBlank()) "Choisissez une cotation." else null
+            cotation = when {
+                etat.cotation.isBlank() -> "Choisissez une cotation."
+                etat.cotation !in cotationsPossibles -> "Cotation invalide pour ce type."
+                else -> null
+            },
+            salle = if (etat.salleId == null) "Choisissez une salle." else null,
         )
 
-        // Si le nom ou la cotation a une erreur, on ajoute les erreurs dans l'état
+        // Si un champ a une erreur, on ajoute les erreurs dans l'état
         // et on ne fait pas d'enregistrement
-        if (erreurs.nom != null || erreurs.cotation != null) {
+        if (erreurs.nom != null || erreurs.cotation != null || erreurs.salle != null) {
             _uiState.value = etat.copy(erreurs = erreurs)
             return
         }

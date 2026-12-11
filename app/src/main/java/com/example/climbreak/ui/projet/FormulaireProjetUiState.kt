@@ -18,5 +18,5 @@ sealed interface FormulaireProjetUiState {
     ) : FormulaireProjetUiState
 }
 
-data class Erreurs(val nom: String? = null, val cotation: String? = null)
+data class Erreurs(val nom: String? = null, val cotation: String? = null, val salle: String? = null)
 enum class Enregistrement { Repos, EnCours, Echec }

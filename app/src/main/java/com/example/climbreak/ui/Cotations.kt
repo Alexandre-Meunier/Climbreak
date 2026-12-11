@@ -3,7 +3,7 @@ package com.example.climbreak.ui
 import androidx.compose.ui.graphics.Color
 
 /**
- * Cotations possibles à la création d'un projet, comme dans la maquette :
+ * Cotations possibles à la création d'un projet :
  * - Blocs : circuits de Fontainebleau -> couleurs
  * - Voies : cotation française -> chiffre + lettre
  */
