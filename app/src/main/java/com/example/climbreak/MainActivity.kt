@@ -48,7 +48,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.example.climbreak.data.local.BlocVoie
 import com.example.climbreak.ui.BlocVoieViewModel
-import com.example.climbreak.ui.FormulaireProjet
+import com.example.climbreak.ui.projet.FormulaireProjet
 import com.example.climbreak.ui.carte.CarteScreen
 import com.example.climbreak.ui.detail.DetailSalleScreen
 import com.example.climbreak.ui.messalles.MesSallesScreen
