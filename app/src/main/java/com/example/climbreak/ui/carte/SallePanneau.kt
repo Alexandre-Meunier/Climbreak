@@ -32,8 +32,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.climbreak.R
 import com.example.climbreak.ui.components.BoutonSuivre
 import com.example.climbreak.ui.components.EtatLigne
 import com.example.climbreak.ui.components.LigneAdresse
@@ -83,7 +85,7 @@ fun SallePanneau(
                         modifier = Modifier.weight(1f),
                     )
                     IconButton(onClick = onFermer) {
-                        Icon(Icons.Default.Close, contentDescription = "Fermer")
+                        Icon(Icons.Default.Close, contentDescription = stringResource(R.string.fermer))
                     }
                 }
                 Text(
@@ -99,8 +101,8 @@ fun SallePanneau(
 
                 Spacer(Modifier.height(10.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    if (salle.bouldering) Pastille("Bloc")
-                    if (salle.routes) Pastille("Voies")
+                    if (salle.bouldering) Pastille(stringResource(R.string.pastille_bloc))
+                    if (salle.routes) Pastille(stringResource(R.string.pastille_voies))
                 }
 
                 Spacer(Modifier.height(14.dp))
@@ -112,10 +114,10 @@ fun SallePanneau(
                         uriHandler.openUri(
                             "https://www.google.com/maps/dir/?api=1&destination=${salle.latitude},${salle.longitude}"
                         )
-                    }) { Text("Itinéraire") }
+                    }) { Text(stringResource(R.string.itineraire)) }
                     BoutonSuivre(suivie = salle.suivie, onClick = onBasculerSuivi)
-                    OutlinedButton(onClick = { onVoirSalle(salle.id) }) { Text("Détails") }
-                    OutlinedButton(onClick = { uriHandler.openUri(salle.website) }) { Text("Site web") }
+                    OutlinedButton(onClick = { onVoirSalle(salle.id) }) { Text(stringResource(R.string.details)) }
+                    OutlinedButton(onClick = { uriHandler.openUri(salle.website) }) { Text(stringResource(R.string.site_web)) }
                 }
 
                 Spacer(Modifier.height(14.dp))
@@ -125,7 +127,7 @@ fun SallePanneau(
                 LigneAdresse(salle)
 
                 Spacer(Modifier.height(16.dp))
-                Text("Horaires", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.horaires), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                 Spacer(Modifier.height(6.dp))
                 if (selection.horaires.isEmpty()) {
                     Text(salle.openingHours, style = MaterialTheme.typography.bodyMedium)

@@ -30,9 +30,11 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.climbreak.ClimbreakApplication
+import com.example.climbreak.R
 import com.example.climbreak.data.local.TypeBlocVoie
 import com.example.climbreak.ui.COTATIONS_BLOC
 import com.example.climbreak.ui.COTATIONS_VOIE
@@ -75,7 +77,8 @@ fun FormulaireProjet(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Text(
-            if (modeModification) "Modifier le projet" else "Nouveau projet",
+            if (modeModification) stringResource(R.string.form_titre_modifier)
+            else stringResource(R.string.form_titre_nouveau),
             style = MaterialTheme.typography.titleLarge
         )
 
@@ -83,7 +86,7 @@ fun FormulaireProjet(
             value = succes.nom,
             onValueChange = viewModel::setNom,
             supportingText = { succes.erreurs.nom?.let { Text(it) } },
-            label = { Text("Nom") },
+            label = { Text(stringResource(R.string.form_nom)) },
             singleLine = true,
             modifier = Modifier.fillMaxWidth()
         )
@@ -97,8 +100,8 @@ fun FormulaireProjet(
                 onValueChange = {},
                 readOnly = true,
                 enabled = salleModifiable,
-                label = { Text("Salle") },
-                placeholder = { Text("Choisir une salle") },
+                label = { Text(stringResource(R.string.form_salle)) },
+                placeholder = { Text(stringResource(R.string.form_choisir_salle)) },
                 trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(menuSallesOuvert) },
                 modifier = Modifier
                     .menuAnchor(MenuAnchorType.PrimaryNotEditable)
@@ -122,7 +125,7 @@ fun FormulaireProjet(
 
         if (salles.isEmpty()) {
             Text(
-                text = "Aucune salle disponible.",
+                text = stringResource(R.string.form_aucune_salle),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.error
             )
@@ -140,7 +143,7 @@ fun FormulaireProjet(
                     },
                     shape = SegmentedButtonDefaults.itemShape(index, TypeBlocVoie.entries.size)
                 ) {
-                    Text(if (t == TypeBlocVoie.BLOC) "Bloc" else "Voie")
+                    Text(if (t == TypeBlocVoie.BLOC) stringResource(R.string.form_bloc) else stringResource(R.string.form_voie))
                 }
             }
         }
@@ -153,9 +156,9 @@ fun FormulaireProjet(
                 value = succes.cotation,
                 onValueChange = {},
                 readOnly = true,
-                label = { Text("Cotation") },
+                label = { Text(stringResource(R.string.form_cotation)) },
                 placeholder = {
-                    Text("Choisir une cotation")
+                    Text(stringResource(R.string.form_choisir_cotation))
                 },
                 trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(menuCotationsOuvert) },
                 modifier = Modifier
@@ -181,7 +184,7 @@ fun FormulaireProjet(
 
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedButton(onClick = onClose) {
-                Text("Annuler")
+                Text(stringResource(R.string.cancel))
             }
             Button(
                 enabled = valide,
@@ -190,7 +193,10 @@ fun FormulaireProjet(
                     onClose()
                 }
             ) {
-                Text(if (modeModification) "Enregistrer" else "Créer")
+                Text(
+                    if (modeModification) stringResource(R.string.form_enregistrer)
+                    else stringResource(R.string.form_creer)
+                )
             }
         }
     }

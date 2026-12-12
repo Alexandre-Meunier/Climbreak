@@ -42,12 +42,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.climbreak.ClimbreakApplication
+import com.example.climbreak.R
 import com.example.climbreak.data.local.TypeBlocVoie
 import com.example.climbreak.ui.components.Pastille
 
@@ -72,9 +74,9 @@ fun DetailProjetScreen(
     Column(modifier.fillMaxSize()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onRetour) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Retour")
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.retour))
             }
-            Text("Projet", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.projet_titre), style = MaterialTheme.typography.titleMedium)
         }
 
         Box(Modifier.fillMaxSize()) {
@@ -89,7 +91,7 @@ fun DetailProjetScreen(
                     ) {
                         Text(state.message, textAlign = TextAlign.Center)
                         Spacer(Modifier.height(16.dp))
-                        Button(onClick = viewModel::charger) { Text("Réessayer") }
+                        Button(onClick = viewModel::charger) { Text(stringResource(R.string.retry)) }
                     }
 
                 is DetailProjetUiState.Succes ->
@@ -128,7 +130,7 @@ private fun DetailProjetContenu(
         Text(projet.name, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
 
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Pastille(if (projet.type == TypeBlocVoie.BLOC) "Bloc" else "Voie")
+            Pastille(if (projet.type == TypeBlocVoie.BLOC) stringResource(R.string.pastille_bloc) else stringResource(R.string.pastille_voies))
             Pastille(projet.cotation)
         }
 
@@ -148,7 +150,7 @@ private fun DetailProjetContenu(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-                Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = "Voir la salle")
+                Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = stringResource(R.string.voir_la_salle))
             }
         }
 
@@ -158,15 +160,15 @@ private fun DetailProjetContenu(
             modifier = Modifier.fillMaxWidth().height(140.dp),
         ) {
             Box(contentAlignment = Alignment.Center) {
-                Text("Photo : bientôt disponible", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringResource(R.string.photo_bientot), color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
 
-        Text("Notes", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+        Text(stringResource(R.string.notes), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
         OutlinedTextField(
             value = notes,
             onValueChange = { notes = it },
-            placeholder = { Text("Méthode, mouvements difficiles, essais…") },
+            placeholder = { Text(stringResource(R.string.notes_placeholder)) },
             minLines = 8,
             modifier = Modifier.fillMaxWidth(),
         )
@@ -175,14 +177,17 @@ private fun DetailProjetContenu(
             enabled = notes != projet.notes,
             modifier = Modifier.fillMaxWidth(),
         ) {
-            Text(if (notes == projet.notes) "Notes enregistrées" else "Enregistrer les notes")
+            Text(
+                if (notes == projet.notes) stringResource(R.string.notes_enregistrees)
+                else stringResource(R.string.enregistrer_les_notes)
+            )
         }
 
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedButton(onClick = { onModifier(projet.id) }, modifier = Modifier.weight(1f)) {
                 Icon(Icons.Default.Edit, contentDescription = null)
                 Spacer(Modifier.width(8.dp))
-                Text("Modifier")
+                Text(stringResource(R.string.modifier))
             }
             OutlinedButton(
                 onClick = { confirmationOuverte = true },
@@ -191,7 +196,7 @@ private fun DetailProjetContenu(
             ) {
                 Icon(Icons.Default.Delete, contentDescription = null)
                 Spacer(Modifier.width(8.dp))
-                Text("Supprimer")
+                Text(stringResource(R.string.supprimer))
             }
         }
     }
@@ -199,8 +204,8 @@ private fun DetailProjetContenu(
     if (confirmationOuverte) {
         AlertDialog(
             onDismissRequest = { confirmationOuverte = false },
-            title = { Text("Supprimer ce projet ?") },
-            text = { Text("« ${projet.name} » sera supprimé définitivement, avec ses notes.") },
+            title = { Text(stringResource(R.string.suppression_titre)) },
+            text = { Text(stringResource(R.string.suppression_message, projet.name)) },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -208,10 +213,10 @@ private fun DetailProjetContenu(
                         onSupprimer()
                     },
                     colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
-                ) { Text("Supprimer") }
+                ) { Text(stringResource(R.string.supprimer)) }
             },
             dismissButton = {
-                TextButton(onClick = { confirmationOuverte = false }) { Text("Annuler") }
+                TextButton(onClick = { confirmationOuverte = false }) { Text(stringResource(R.string.cancel)) }
             },
         )
     }

@@ -35,12 +35,14 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.climbreak.ClimbreakApplication
+import com.example.climbreak.R
 import com.example.climbreak.data.local.BlocVoie
 import com.example.climbreak.data.local.TypeBlocVoie
 import com.example.climbreak.ui.components.BoutonSuivre
@@ -67,9 +69,9 @@ fun DetailSalleScreen(
     Column(modifier.fillMaxSize()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onRetour) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Retour")
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.retour))
             }
-            Text("Détail de la salle", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.detail_salle_titre), style = MaterialTheme.typography.titleMedium)
         }
 
         Box(Modifier.fillMaxSize()) {
@@ -84,7 +86,7 @@ fun DetailSalleScreen(
                     ) {
                         Text(state.message, textAlign = TextAlign.Center)
                         Spacer(Modifier.height(16.dp))
-                        Button(onClick = viewModel::charger) { Text("Réessayer") }
+                        Button(onClick = viewModel::charger) { Text(stringResource(R.string.retry)) }
                     }
 
                 is DetailSalleUiState.Succes ->
@@ -116,7 +118,7 @@ private fun DetailSalleContenu(
         item {
             Image(
                 painter = painterResource(imageDeSalle(salle.imageName)),
-                contentDescription = "Image de ${salle.name}",
+                contentDescription = stringResource(R.string.image_salle, salle.name),
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxWidth().height(180.dp),
             )
@@ -133,20 +135,20 @@ private fun DetailSalleContenu(
                 EtatLigne(state.etat, state.jourActuel)
                 Spacer(Modifier.height(10.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    if (salle.bouldering) Pastille("Bloc")
-                    if (salle.routes) Pastille("Voies")
+                    if (salle.bouldering) Pastille(stringResource(R.string.pastille_bloc))
+                    if (salle.routes) Pastille(stringResource(R.string.pastille_voies))
                 }
                 Spacer(Modifier.height(12.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     BoutonSuivre(suivie = salle.suivie, onClick = onBasculerSuivi)
-                    OutlinedButton(onClick = { uriHandler.openUri(salle.website) }) { Text("Site web") }
+                    OutlinedButton(onClick = { uriHandler.openUri(salle.website) }) { Text(stringResource(R.string.site_web)) }
                 }
                 Spacer(Modifier.height(12.dp))
                 HorizontalDivider()
                 Spacer(Modifier.height(12.dp))
                 LigneAdresse(salle)
                 Spacer(Modifier.height(16.dp))
-                Text("Horaires", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.horaires), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                 Spacer(Modifier.height(6.dp))
                 if (state.horaires.isEmpty()) Text(salle.openingHours)
                 else TableauHoraires(state.horaires, state.jourActuel)
@@ -155,7 +157,7 @@ private fun DetailSalleContenu(
                 Spacer(Modifier.height(12.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        "Mes projets ici",
+                        stringResource(R.string.mes_projets_ici),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.weight(1f),
@@ -163,7 +165,7 @@ private fun DetailSalleContenu(
                     TextButton(onClick = { onAjouterProjet(salle.id) }) {
                         Icon(Icons.Default.Add, contentDescription = null)
                         Spacer(Modifier.width(4.dp))
-                        Text("Ajouter")
+                        Text(stringResource(R.string.ajouter))
                     }
                 }
             }
@@ -173,7 +175,7 @@ private fun DetailSalleContenu(
         if (state.blocsVoies.isEmpty()) {
             item {
                 Text(
-                    "Aucun projet dans cette salle pour l'instant.",
+                    stringResource(R.string.detail_vide),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 16.dp),
                 )
@@ -205,7 +207,7 @@ private fun ProjetLigne(blocVoie: BlocVoie, onClick: () -> Unit, modifier: Modif
         ) {
             Text(blocVoie.name, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
             Text(
-                (if (blocVoie.type == TypeBlocVoie.BLOC) "Bloc" else "Voie") + " · " + blocVoie.cotation,
+                (if (blocVoie.type == TypeBlocVoie.BLOC) stringResource(R.string.pastille_bloc) else stringResource(R.string.pastille_voies)) + " · " + blocVoie.cotation,
                 style = MaterialTheme.typography.bodyMedium,
             )
         }

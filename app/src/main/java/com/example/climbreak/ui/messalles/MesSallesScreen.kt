@@ -34,12 +34,14 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.climbreak.ClimbreakApplication
+import com.example.climbreak.R
 import com.example.climbreak.data.local.Salle
 import com.example.climbreak.ui.components.imageDeSalle
 
@@ -56,7 +58,7 @@ fun MesSallesScreen(
 
     Column(modifier.fillMaxSize()) {
         Text(
-            "Mes salles",
+            stringResource(R.string.nav_mes_salles),
             style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.Bold,
             modifier = Modifier.padding(16.dp),
@@ -74,7 +76,7 @@ fun MesSallesScreen(
                     ) {
                         Text(state.message, textAlign = TextAlign.Center)
                         Spacer(Modifier.height(16.dp))
-                        Button(onClick = viewModel::charger) { Text("Réessayer") }
+                        Button(onClick = viewModel::charger) { Text(stringResource(R.string.retry)) }
                     }
 
                 MesSallesUiState.Vide ->
@@ -82,10 +84,10 @@ fun MesSallesScreen(
                         modifier = Modifier.align(Alignment.Center).padding(32.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
-                        Text("Aucune salle suivie", style = MaterialTheme.typography.titleMedium)
+                        Text(stringResource(R.string.mes_salles_vide), style = MaterialTheme.typography.titleMedium)
                         Spacer(Modifier.height(8.dp))
                         Text(
-                            "Touchez « Suivre » sur une salle de la carte pour la retrouver ici.",
+                            stringResource(R.string.mes_salles_aide),
                             textAlign = TextAlign.Center,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -135,7 +137,7 @@ private fun SalleCarte(salle: Salle, onClick: () -> Unit, onNePlusSuivre: () -> 
             IconButton(onClick = onNePlusSuivre) {
                 Icon(
                     Icons.Default.Favorite,
-                    contentDescription = "Ne plus suivre",
+                    contentDescription = stringResource(R.string.ne_plus_suivre),
                     tint = MaterialTheme.colorScheme.primary,
                 )
             }

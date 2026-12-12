@@ -21,10 +21,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.climbreak.ClimbreakApplication
+import com.example.climbreak.R
 import com.example.climbreak.data.local.BlocVoie
 
 @Composable
@@ -36,13 +38,13 @@ fun ProjectListScreen(modifier: Modifier, onAjouter: () -> Unit, onVoirProjet: (
     val etat by viewModel.uiState.collectAsStateWithLifecycle()
 
     Column(modifier = modifier.padding(8.dp)) {
-        Text("Liste des projets", style = MaterialTheme.typography.titleLarge)
+        Text(stringResource(R.string.projets_titre), style = MaterialTheme.typography.titleLarge)
 
         Button(
             onClick = onAjouter,
             modifier = Modifier.padding(vertical = 8.dp)
         ) {
-            Text("Ajouter un projet")
+            Text(stringResource(R.string.projets_ajouter))
         }
 
         when (val etatCourant = etat) {
@@ -52,14 +54,14 @@ fun ProjectListScreen(modifier: Modifier, onAjouter: () -> Unit, onVoirProjet: (
             )
             is ListeProjetsUiState.Erreur -> Column(modifier = Modifier.padding(16.dp)) {
                 Text(etatCourant.message, color = MaterialTheme.colorScheme.error)
-                Button(onClick = viewModel::charger) { Text("Réessayer") }
+                Button(onClick = viewModel::charger) { Text(stringResource(R.string.retry)) }
             }
             is ListeProjetsUiState.Vide -> Text(
-                text = "Aucun projet pour le moment.",
+                text = stringResource(R.string.projets_vide),
                 modifier = Modifier.padding(16.dp)
             )
             is ListeProjetsUiState.Succes -> {
-                Text("${etatCourant.projets.count()} projets trouvés")
+                Text(stringResource(R.string.projets_nombre, etatCourant.projets.count()))
 
                 LazyColumn(
                     verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -94,7 +96,7 @@ fun BlocVoieCard(blocVoie: BlocVoie, onClick: () -> Unit) {
                     style = MaterialTheme.typography.bodySmall
                 )
             }
-            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = "Voir le projet")
+            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = stringResource(R.string.voir_le_projet))
         }
     }
 }

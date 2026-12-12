@@ -23,6 +23,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
@@ -96,10 +97,10 @@ private fun bottomNavigationBars(
                 icon = {
                     Icon(
                         painterResource(destination.icon),
-                        contentDescription = destination.contentDescription
+                        contentDescription = stringResource(destination.contentDescriptionRes)
                     )
                 },
-                label = { Text(destination.label) }
+                label = { Text(stringResource(destination.labelRes)) }
             )
         }
     }

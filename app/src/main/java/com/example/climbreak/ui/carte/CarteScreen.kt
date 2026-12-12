@@ -21,11 +21,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.climbreak.ClimbreakApplication
+import com.example.climbreak.R
 import org.maplibre.compose.location.LocationPermission
 import org.maplibre.compose.location.SystemSettingsLauncher
 import org.maplibre.compose.location.rememberDefaultHeadingProvider
@@ -66,11 +68,11 @@ fun CarteScreen(
                 ) {
                     Text(state.message, textAlign = TextAlign.Center)
                     Spacer(Modifier.height(16.dp))
-                    Button(onClick = viewModel::charger) { Text("Réessayer") }
+                    Button(onClick = viewModel::charger) { Text(stringResource(R.string.retry)) }
                 }
 
             CarteUiState.Vide ->
-                Text("Aucune salle à afficher.", Modifier.align(Alignment.Center))
+                Text(stringResource(R.string.carte_aucune_salle), Modifier.align(Alignment.Center))
 
             is CarteUiState.Succes ->
                 SallesMap(
@@ -91,7 +93,7 @@ fun CarteScreen(
                 },
                 modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp),
             ) {
-                Text("Ma position")
+                Text(stringResource(R.string.carte_ma_position))
             }
         }
 

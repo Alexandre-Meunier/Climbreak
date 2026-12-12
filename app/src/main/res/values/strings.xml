@@ -1,3 +1,78 @@
 <resources>
     <string name="app_name">Climbreak</string>
+
+    <!-- Navigation -->
+    <string name="nav_carte">Carte</string>
+    <string name="nav_mes_salles">Mes salles</string>
+    <string name="nav_mes_projets">Mes projets</string>
+
+    <!-- Commun -->
+    <string name="retry">Réessayer</string>
+    <string name="cancel">Annuler</string>
+    <string name="site_web">Site web</string>
+    <string name="horaires">Horaires</string>
+    <string name="retour">Retour</string>
+    <string name="fermer">Fermer</string>
+
+    <!-- Carte -->
+    <string name="carte_ma_position">Ma position</string>
+    <string name="carte_aucune_salle">Aucune salle à afficher.</string>
+    <string name="itineraire">Itinéraire</string>
+    <string name="details">Détails</string>
+    <string name="pastille_bloc">Bloc</string>
+    <string name="pastille_voies">Voies</string>
+
+    <!-- État d'ouverture -->
+    <string name="etat_ouvert">Ouvert</string>
+    <string name="etat_ferme">Fermé</string>
+
+    <!-- Infos d'une salle -->
+    <string name="salle_suivie">Suivie</string>
+    <string name="salle_suivre">Suivre</string>
+    <string name="image_salle">Image de %1$s</string>
+
+    <!-- Détail d'une salle -->
+    <string name="detail_salle_titre">Détail de la salle</string>
+    <string name="ajouter">Ajouter</string>
+    <string name="mes_projets_ici">Mes projets ici</string>
+    <string name="detail_vide">Aucun projet dans cette salle pour l\'instant.</string>
+
+    <!-- Mes salles -->
+    <string name="mes_salles_vide">Aucune salle suivie</string>
+    <string name="ne_plus_suivre">Ne plus suivre</string>
+    <string name="mes_salles_aide">Touchez « Suivre » sur une salle de la carte pour la retrouver ici.</string>
+
+    <!-- Liste des projets -->
+    <string name="projets_titre">Liste des projets</string>
+    <string name="projets_ajouter">Ajouter un projet</string>
+    <string name="projets_nombre">%1$d projets trouvés</string>
+    <string name="projets_vide">Aucun projet pour le moment.</string>
+    <string name="voir_le_projet">Voir le projet</string>
+
+    <!-- Détail d'un projet -->
+    <string name="projet_titre">Projet</string>
+    <string name="voir_la_salle">Voir la salle</string>
+    <string name="photo_bientot">Photo : bientôt disponible</string>
+    <string name="notes">Notes</string>
+    <string name="notes_placeholder">Méthode, mouvements difficiles, essais…</string>
+    <string name="notes_enregistrees">Notes enregistrées</string>
+    <string name="enregistrer_les_notes">Enregistrer les notes</string>
+    <string name="modifier">Modifier</string>
+    <string name="supprimer">Supprimer</string>
+    <string name="suppression_titre">Supprimer ce projet ?</string>
+    <string name="suppression_message">« %1$s » sera supprimé définitivement, avec ses notes.</string>
+
+    <!-- Formulaire projet -->
+    <string name="form_titre_nouveau">Nouveau projet</string>
+    <string name="form_titre_modifier">Modifier le projet</string>
+    <string name="form_nom">Nom</string>
+    <string name="form_salle">Salle</string>
+    <string name="form_choisir_salle">Choisir une salle</string>
+    <string name="form_aucune_salle">Aucune salle disponible.</string>
+    <string name="form_bloc">Bloc</string>
+    <string name="form_voie">Voie</string>
+    <string name="form_cotation">Cotation</string>
+    <string name="form_choisir_cotation">Choisir une cotation</string>
+    <string name="form_creer">Créer</string>
+    <string name="form_enregistrer">Enregistrer</string>
 </resources>
