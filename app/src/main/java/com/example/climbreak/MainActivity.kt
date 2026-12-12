@@ -68,44 +68,33 @@ fun App() {
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         bottomBar = {
-            selectedDestination = bottomNavigationBars(selectedDestination, navController)
+            NavigationBar(windowInsets = NavigationBarDefaults.windowInsets) {
+                Destination.entries.forEachIndexed { index, destination ->
+                    NavigationBarItem(
+                        selected = selectedDestination == index,
+                        onClick = {
+                            navController.navigate(destination.route) {
+                                popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                                launchSingleTop = true
+                                restoreState = true
+                            }
+                            selectedDestination = index
+                        },
+                        icon = {
+                            Icon(
+                                painterResource(destination.icon),
+                                contentDescription = stringResource(destination.contentDescriptionRes))
+                        },
+                        label = { Text(stringResource(destination.labelRes)) }
+                    )
+                }
+            }
         }
     ) { innerPadding ->
         GetNavHost(navController, startDestination, innerPadding)
     }
 }
 
-
-@Composable
-private fun bottomNavigationBars(
-    selectedDestination: Int,
-    navController: NavHostController
-): Int {
-    var selectedDestination1 = selectedDestination
-    NavigationBar(windowInsets = NavigationBarDefaults.windowInsets) {
-        Destination.entries.forEachIndexed { index, destination ->
-            NavigationBarItem(
-                selected = selectedDestination1 == index,
-                onClick = {
-                    navController.navigate(destination.route) {
-                        popUpTo(navController.graph.findStartDestination().id) { saveState = true }
-                        launchSingleTop = true
-                        restoreState = true
-                    }
-                    selectedDestination1 = index
-                },
-                icon = {
-                    Icon(
-                        painterResource(destination.icon),
-                        contentDescription = stringResource(destination.contentDescriptionRes)
-                    )
-                },
-                label = { Text(stringResource(destination.labelRes)) }
-            )
-        }
-    }
-    return selectedDestination1
-}
 
 @Composable
 private fun GetNavHost(
