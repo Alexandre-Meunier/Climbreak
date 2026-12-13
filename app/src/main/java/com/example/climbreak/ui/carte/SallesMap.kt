@@ -12,7 +12,10 @@ import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 import org.maplibre.compose.camera.CameraPosition
 import org.maplibre.compose.camera.CameraUpdate
+import org.maplibre.compose.expressions.dsl.Feature as FeatureExpression
+import org.maplibre.compose.expressions.dsl.condition
 import org.maplibre.compose.expressions.dsl.const
+import org.maplibre.compose.expressions.dsl.switch
 import org.maplibre.compose.interaction.ClickResult
 import org.maplibre.compose.layers.CircleLayer
 import org.maplibre.compose.layers.LocationIndicatorLayer
@@ -30,17 +33,19 @@ import org.maplibre.spatialk.geojson.Point
 import org.maplibre.spatialk.geojson.Position
 
 private val VertClimbreak = Color(0xFF1A6B4A)
+private val BleuSelection = Color(0xFF1976D2)
 
 @Composable
 fun SallesMap(
     salles: List<Salle>,
+    selectionId: String?,
     onSalleClick: (salleId: String) -> Unit,
     locationState: LocationState?,
     modifier: Modifier = Modifier,
 ) {
     val flavor = if (isSystemInDarkTheme()) "dark" else "bright"
 
-    val donnees = remember(salles) { GeoJsonData.Features(sallesEnGeoJson(salles)) }
+    val donnees = remember(salles, selectionId) { GeoJsonData.Features(sallesEnGeoJson(salles, selectionId)) }
 
     val mapState = rememberMapState(
         baseStyle = BaseStyle.Uri("https://tiles.openfreemap.org/styles/$flavor"),
@@ -54,7 +59,10 @@ fun SallesMap(
         CircleLayer(
             id = "salles",
             source = source,
-            color = const(VertClimbreak),
+            color = switch(
+                condition(FeatureExpression.has("selected"), const(BleuSelection)),
+                fallback = const(VertClimbreak),
+            ),
             radius = const(9.dp),
             strokeColor = const(Color.White),
             strokeWidth = const(2.dp),
@@ -84,13 +92,14 @@ fun SallesMap(
     MaplibreMap(modifier = modifier, state = mapState)
 }
 
-private fun sallesEnGeoJson(salles: List<Salle>) = FeatureCollection(
+private fun sallesEnGeoJson(salles: List<Salle>, selectionId: String?) = FeatureCollection(
     salles.map { salle ->
         Feature(
             geometry = Point(Position(longitude = salle.longitude, latitude = salle.latitude)),
             properties = buildJsonObject {
                 put("id", salle.id)
                 put("name", salle.name)
+                if (salle.id == selectionId) put("selected", true)
             }
         )
     }

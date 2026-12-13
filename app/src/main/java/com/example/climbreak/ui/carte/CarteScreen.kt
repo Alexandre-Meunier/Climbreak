@@ -87,6 +87,7 @@ fun CarteScreen(
                 is CarteUiState.Succes ->
                     SallesMap(
                         salles = state.salles,
+                        selectionId = selection?.salle?.id,
                         onSalleClick = viewModel::selectionnerSalle,
                         locationState = locationState.takeIf { permission is LocationPermission.Granted },
                     )
