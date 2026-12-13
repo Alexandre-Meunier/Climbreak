@@ -45,7 +45,7 @@
     <!-- Liste des projets -->
     <string name="projets_titre">Liste des projets</string>
     <string name="projets_ajouter">Ajouter un projet</string>
-    <string name="projets_nombre">%1$d projets trouvés</string>
+    <string name="projets_nombre">%1$d projet(s) trouvé(s)</string>
     <string name="projets_vide">Aucun projet pour le moment.</string>
     <string name="voir_le_projet">Voir le projet</string>
 

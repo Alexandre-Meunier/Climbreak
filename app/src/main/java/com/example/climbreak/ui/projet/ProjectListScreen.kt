@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -22,6 +23,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -37,12 +39,17 @@ fun ProjectListScreen(modifier: Modifier, onAjouter: () -> Unit, onVoirProjet: (
     )
     val etat by viewModel.uiState.collectAsStateWithLifecycle()
 
-    Column(modifier = modifier.padding(8.dp)) {
-        Text(stringResource(R.string.projets_titre), style = MaterialTheme.typography.titleLarge)
+    Column(modifier = modifier.fillMaxSize()) {
+        Text(
+            stringResource(R.string.projets_titre),
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier.padding(16.dp),
+        )
 
         Button(
             onClick = onAjouter,
-            modifier = Modifier.padding(vertical = 8.dp)
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
         ) {
             Text(stringResource(R.string.projets_ajouter))
         }
@@ -61,11 +68,14 @@ fun ProjectListScreen(modifier: Modifier, onAjouter: () -> Unit, onVoirProjet: (
                 modifier = Modifier.padding(16.dp)
             )
             is ListeProjetsUiState.Succes -> {
-                Text(stringResource(R.string.projets_nombre, etatCourant.projets.count()))
+                Text(
+                    stringResource(R.string.projets_nombre, etatCourant.projets.count()),
+                    modifier = Modifier.padding(horizontal = 16.dp)
+                )
 
                 LazyColumn(
                     verticalArrangement = Arrangement.spacedBy(8.dp),
-                    contentPadding = PaddingValues(vertical = 8.dp),
+                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     items(etatCourant.projets, key = { it.id }) { blocVoie ->

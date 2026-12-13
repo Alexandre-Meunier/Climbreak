@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -22,6 +23,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -55,62 +57,90 @@ fun CarteScreen(
     )
     val permission = locationState.permission
 
-    Box(modifier = modifier.fillMaxSize()) {
-        when (val state = uiState) {
-            CarteUiState.Chargement ->
-                CircularProgressIndicator(Modifier.align(Alignment.Center))
+    Column(modifier = modifier.fillMaxSize()) {
+        Text(
+            stringResource(R.string.app_name),
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier.padding(16.dp),
+        )
 
-            is CarteUiState.Erreur ->
-                Column(
-                    modifier = Modifier.align(Alignment.Center).padding(32.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center,
-                ) {
-                    Text(state.message, textAlign = TextAlign.Center)
-                    Spacer(Modifier.height(16.dp))
-                    Button(onClick = viewModel::charger) { Text(stringResource(R.string.retry)) }
-                }
+        Box(Modifier.fillMaxSize()) {
+            when (val state = uiState) {
+                CarteUiState.Chargement ->
+                    CircularProgressIndicator(Modifier.align(Alignment.Center))
 
-            CarteUiState.Vide ->
-                Text(stringResource(R.string.carte_aucune_salle), Modifier.align(Alignment.Center))
-
-            is CarteUiState.Succes ->
-                SallesMap(
-                    salles = state.salles,
-                    onSalleClick = viewModel::selectionnerSalle,
-                    locationState = locationState.takeIf { permission is LocationPermission.Granted },
-                )
-        }
-
-        if (permission is LocationPermission.NotGranted && selection == null) {
-            Button(
-                onClick = {
-                    if (permission.canRequest == false) {
-                        SystemSettingsLauncher(context).openApplicationSettings()
-                    } else {
-                        locationState.requestPermission()
+                is CarteUiState.Erreur ->
+                    Column(
+                        modifier = Modifier.align(Alignment.Center).padding(32.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center,
+                    ) {
+                        Text(state.message, textAlign = TextAlign.Center)
+                        Spacer(Modifier.height(16.dp))
+                        Button(onClick = viewModel::charger) { Text(stringResource(R.string.retry)) }
                     }
-                },
-                modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp),
-            ) {
-                Text(stringResource(R.string.carte_ma_position))
-            }
-        }
 
-        AnimatedVisibility(
-            visible = selection != null,
-            enter = slideInVertically { hauteur -> hauteur },
-            exit = slideOutVertically { hauteur -> hauteur },
-            modifier = Modifier.align(Alignment.BottomCenter),
-        ) {
-            derniereSelection?.let {
-                SallePanneau(
-                    selection = it,
-                    onFermer = viewModel::fermerSelection,
-                    onBasculerSuivi = viewModel::basculerSuivi,
-                    onVoirSalle = onVoirSalle,
-                )
+                CarteUiState.Vide ->
+                    Text(stringResource(R.string.carte_aucune_salle), Modifier.align(Alignment.Center))
+
+                is CarteUiState.Succes ->
+                    SallesMap(
+                        salles = state.salles,
+                        onSalleClick = viewModel::selectionnerSalle,
+                        locationState = locationState.takeIf { permission is LocationPermission.Granted },
+                    )
             }
+
+            if (permission is LocationPermission.NotGranted && selection == null) {
+                Button(
+                    onClick = {
+                        if (permission.canRequest == false) {
+                            SystemSettingsLauncher(context).openApplicationSettings()
+                        } else {
+                            locationState.requestPermission()
+                        }
+                    },
+                    modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp),
+                ) {
+                    Text(stringResource(R.string.carte_ma_position))
+                }
+            }
+
+            PanneauSelection(
+                visible = selection != null,
+                selection = derniereSelection,
+                onFermer = viewModel::fermerSelection,
+                onBasculerSuivi = viewModel::basculerSuivi,
+                onVoirSalle = onVoirSalle,
+                modifier = Modifier.align(Alignment.BottomCenter),
+            )
+        }
+    }
+}
+
+@Composable
+private fun PanneauSelection(
+    visible: Boolean,
+    selection: SalleSelectionnee?,
+    onFermer: () -> Unit,
+    onBasculerSuivi: () -> Unit,
+    onVoirSalle: (salleId: String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    AnimatedVisibility(
+        visible = visible,
+        enter = slideInVertically { hauteur -> hauteur },
+        exit = slideOutVertically { hauteur -> hauteur },
+        modifier = modifier,
+    ) {
+        selection?.let {
+            SallePanneau(
+                selection = it,
+                onFermer = onFermer,
+                onBasculerSuivi = onBasculerSuivi,
+                onVoirSalle = onVoirSalle,
+            )
         }
     }
 }

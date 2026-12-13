@@ -56,7 +56,7 @@ fun MesSallesScreen(
     )
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
-    Column(modifier.fillMaxSize()) {
+    Column(modifier = modifier.fillMaxSize()) {
         Text(
             stringResource(R.string.nav_mes_salles),
             style = MaterialTheme.typography.titleLarge,
